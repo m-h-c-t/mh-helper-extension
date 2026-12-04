@@ -32,8 +32,7 @@ describe('Valour Rift stages', () => {
         preUser.quests.QuestRiftValour = undefined;
 
         expect(() =>
-            stager.addStage(message, preUser, postUser, journal)
-        ).toThrow('QuestRiftValour is undefined');
+            stager.addStage(message, preUser, postUser, journal)).toThrow('QuestRiftValour is undefined');
     });
 
     it('should set stage to Outside when farming', () => {
@@ -98,8 +97,7 @@ describe('Valour Rift stages', () => {
         preUser.quests.QuestRiftValour.state = 'foo' as 'tower' | 'farming';
 
         expect(() =>
-            stager.addStage(message, preUser, postUser, journal)
-        ).toThrow('Skipping hunt due to unknown Valour Rift state');
+            stager.addStage(message, preUser, postUser, journal)).toThrow('Skipping hunt due to unknown Valour Rift state');
     });
 
     function getDefaultQuest(): QuestRiftValour {

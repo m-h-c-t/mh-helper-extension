@@ -18,7 +18,8 @@ export class KingsGiveawayAjaxHandler extends ValidatedAjaxSuccessHandler<typeof
     constructor(
         logger: LoggerService,
         private readonly submissionService: SubmissionService,
-        private readonly mouseRipApiService: MouseRipApiService) {
+        private readonly mouseRipApiService: MouseRipApiService
+    ) {
         super(logger);
     }
 

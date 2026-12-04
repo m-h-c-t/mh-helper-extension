@@ -1,8 +1,7 @@
-import type { ExtractEventNames } from '@mswjs/interceptors';
 import type { CrownData, CrownTrackerSubmitResult } from '@scripts/modules/crown-tracker/crown-tracker.types';
 import type { ExtensionLog } from '@scripts/modules/extension-log/extension-log';
 import type { ApiService } from '@scripts/services/api.service';
-import type { InterceptorEventMap, InterceptorService, PromiseLikeListener, RequestBody } from '@scripts/services/interceptor.service';
+import type { InterceptorService, RequestBody, RequestEventParams, ResponseEventParams } from '@scripts/services/interceptor.service';
 import type { LoggerService } from '@scripts/services/logging';
 import type { HgResponse } from '@scripts/types/hg';
 
@@ -26,8 +25,8 @@ describe('CrownTracker', () => {
     let mockApiService: ApiService;
     let mockShowFlashMessage: (type: 'success' | 'warn' | 'error', message: string) => void;
 
-    let requestHandler: PromiseLikeListener<InterceptorEventMap['request']>;
-    let responseHandler: PromiseLikeListener<InterceptorEventMap['response']>;
+    let requestHandler: (event: RequestEventParams) => void | Promise<void>;
+    let responseHandler: (event: ResponseEventParams) => void | Promise<void>;
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -39,11 +38,11 @@ describe('CrownTracker', () => {
         mockApiService = mock<ApiService>();
         mockShowFlashMessage = vi.fn();
 
-        mockInterceptorService.on = vi.fn((event: ExtractEventNames<InterceptorEventMap>, handler: PromiseLikeListener<InterceptorEventMap[typeof event]>) => {
+        mockInterceptorService.on = vi.fn((event: string, handler: unknown) => {
             if (event === 'request') {
-                requestHandler = handler;
+                requestHandler = handler as typeof requestHandler;
             } else if (event === 'response') {
-                responseHandler = handler;
+                responseHandler = handler as typeof responseHandler;
             }
 
             return mockInterceptorService;
@@ -86,7 +85,8 @@ describe('CrownTracker', () => {
 
             // Get the registered handler
             await requestHandler({
-                url, request,
+                url,
+                request,
                 requestId: ''
             });
 
@@ -101,7 +101,8 @@ describe('CrownTracker', () => {
             };
 
             await requestHandler({
-                url, request,
+                url,
+                request,
                 requestId: ''
             });
 
@@ -121,7 +122,8 @@ describe('CrownTracker', () => {
             };
 
             await requestHandler({
-                url, request,
+                url,
+                request,
                 requestId: ''
             });
 

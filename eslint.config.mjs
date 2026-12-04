@@ -51,10 +51,11 @@ export default defineConfig(
                     delimiter: 'semi',
                 }
             }],
-            '@stylistic/object-curly-spacing': ['error', 'never', {
+            '@stylistic/list-style': ['error', {
                 overrides: {
-                    ImportAttributes: 'always',
-                    ImportDeclaration: 'always',
+                    '{}': {singleLine: {spacing: 'never'}},
+                    'ImportAttributes': {singleLine: {spacing: 'always'}},
+                    'ImportDeclaration': {singleLine: {spacing: 'always'}},
                 }
             }],
             '@stylistic/operator-linebreak': 'off',

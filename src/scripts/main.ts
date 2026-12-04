@@ -55,13 +55,10 @@ declare global {
     const apiService = new ApiService(() => mhhh_version);
     const environmentService = new EnvironmentService();
     const rejectionEngine = new IntakeRejectionEngine(logger);
-    const submissionService = new SubmissionService(logger, environmentService, apiService, getSettingsAsync,
-        () => ({
-            hunter_id_hash,
-            mhhh_version,
-        }),
-        showFlashMessage
-    );
+    const submissionService = new SubmissionService(logger, environmentService, apiService, getSettingsAsync, () => ({
+        hunter_id_hash,
+        mhhh_version,
+    }), showFlashMessage);
     const interceptorService = new InterceptorService(logger, extensionLog, submissionService);
     const mouseRipApiService = new MouseRipApiService(apiService);
     const ajaxSuccessHandlers = [
@@ -241,8 +238,7 @@ declare global {
             if (ev.data.mhct_message === 'crownSubmissionStatus') {
                 const counts = ev.data.submitted;
                 if (counts) {
-                    showFlashMessage('success',
-                        `Submitted ${counts} crowns for ${$('span[class*="titleBar-name"]').text()}.`);
+                    showFlashMessage('success', `Submitted ${counts} crowns for ${$('span[class*="titleBar-name"]').text()}.`);
                 } else if (counts != null) {
                     showFlashMessage('error', 'There was an issue submitting crowns on the backend.');
                 } else {
@@ -364,17 +360,13 @@ declare global {
             }
 
             logger.debug('Fetching user object before hunting', performance.now());
-            const pageResponse = await apiService.send('POST',
-                '/managers/ajax/pages/page.php',
-                {
-                    sn: 'Hitgrab',
-                    hg_is_ajax: 1,
-                    page_class: 'Camp',
-                    last_read_journal_entry_id: lastReadJournalEntryId,
-                    uh: user.unique_hash
-                },
-                true
-            );
+            const pageResponse = await apiService.send('POST', '/managers/ajax/pages/page.php', {
+                sn: 'Hitgrab',
+                hg_is_ajax: 1,
+                page_class: 'Camp',
+                last_read_journal_entry_id: lastReadJournalEntryId,
+                uh: user.unique_hash
+            }, true);
 
             const handleResponse = (responseEvent: ResponseEventParams) => {
                 if (responseEvent.requestId !== requestEvent.requestId) {
@@ -455,9 +447,7 @@ declare global {
             return;
         }
 
-        logger.debug('User object diff',
-            diffObject({}, user_pre, user_post)
-        );
+        logger.debug('User object diff', diffObject({}, user_pre, user_post));
 
         // Find maximum entry id from pre_response
         const journalEntryIds = ((pre_response.page as any).journal.entries_string as string).matchAll(/data-entry-id='(\d+)'/g);

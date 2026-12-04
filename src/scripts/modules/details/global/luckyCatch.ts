@@ -11,7 +11,7 @@ export class LuckyCatchDetailer implements IDetailer {
         if (message.caught) {
             return {
                 is_lucky_catch: journal.render_data.css_class.includes('luckycatchsuccess'),
-            } as LuckyCatchDetails;
+            };
         }
     }
 }

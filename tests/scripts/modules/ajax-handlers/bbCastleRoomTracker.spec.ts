@@ -10,8 +10,7 @@ import { mock } from 'vitest-mock-extended';
 global.fetch = vi.fn(() =>
     Promise.resolve({
         ok: true,
-    })
-);
+    }));
 
 const logger = mock<LoggerService>();
 const showFlashMessage = vi.fn();
@@ -283,8 +282,7 @@ describe('BountifulBeanstalkRoomTrackerAjaxHandler', () => {
             global.fetch = vi.fn(() =>
                 Promise.resolve({
                     ok: false,
-                })
-            );
+                }));
             await handler.execute(getDefaultResponse({
                 active_turn: true,
                 user: {

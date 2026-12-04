@@ -127,10 +127,7 @@ describe('KingsGiveawayAjaxHandler', () => {
                 },
             ];
 
-            expect(submissionService.submitEventConvertible).toHaveBeenNthCalledWith(1,
-                expect.objectContaining(expectedPrizeConvertible),
-                expect.arrayContaining(expectedPrizeItems)
-            );
+            expect(submissionService.submitEventConvertible).toHaveBeenNthCalledWith(1, expect.objectContaining(expectedPrizeConvertible), expect.arrayContaining(expectedPrizeItems));
 
             const expectedVaultConvertible = {
                 id: CustomConvertibleIds.KingsGiveawayVault,
@@ -157,10 +154,7 @@ describe('KingsGiveawayAjaxHandler', () => {
             ];
 
             expect(logger.warn).toHaveBeenCalledTimes(0);
-            expect(submissionService.submitEventConvertible).toHaveBeenNthCalledWith(2,
-                expect.objectContaining(expectedVaultConvertible),
-                expect.arrayContaining(expectedVaultItems)
-            );
+            expect(submissionService.submitEventConvertible).toHaveBeenNthCalledWith(2, expect.objectContaining(expectedVaultConvertible), expect.arrayContaining(expectedVaultItems));
         });
 
         it('logs warning when items from mouse rip don\'t contain vault item', async () => {

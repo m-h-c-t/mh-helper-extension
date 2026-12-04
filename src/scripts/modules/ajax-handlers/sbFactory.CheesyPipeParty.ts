@@ -20,7 +20,8 @@ export class CheesyPipePartyAjaxHandler extends ValidatedAjaxSuccessHandler<type
      */
     constructor(
         logger: LoggerService,
-        private readonly submissionService: SubmissionService) {
+        private readonly submissionService: SubmissionService
+    ) {
         super(logger);
     }
 

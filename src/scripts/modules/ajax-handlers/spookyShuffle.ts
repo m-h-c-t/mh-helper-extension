@@ -29,7 +29,8 @@ export class SpookyShuffleAjaxHandler extends ValidatedAjaxSuccessHandler<typeof
      */
     constructor(
         logger: LoggerService,
-        private readonly submissionService: SubmissionService) {
+        private readonly submissionService: SubmissionService
+    ) {
         super(logger);
     }
 
