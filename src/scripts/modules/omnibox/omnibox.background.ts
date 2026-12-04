@@ -87,7 +87,7 @@ export class OmniboxBackground {
         })());
     };
 
-    private onInputEntered = async (text: string, disposition: browser.omnibox.OnInputEnteredDisposition) => {
+    private onInputEntered = async (text: string, disposition: 'currentTab' | 'newForegroundTab' | 'newBackgroundTab') => {
         this.logger.debug(`✔️ onInputEntered: text -> ${text} | disposition -> ${disposition}`);
 
         const match = /^(?<prefix>\w+)(?::|\s+)(?<query>.*)/.exec(text);
