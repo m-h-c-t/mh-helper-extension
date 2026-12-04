@@ -13,16 +13,10 @@ export class SubmissionService {
     private seenZodErrors = new Set<string>();
     private userSettings!: UserSettings;
 
-    constructor(private readonly logger: LoggerService,
-        private readonly environmentService: EnvironmentService,
-        private readonly apiService: ApiService,
-        getSettings: () => Promise<UserSettings>,
-        private readonly getBasicInfo: () => {
-            hunter_id_hash: string;
-            mhhh_version: number;
-        },
-        private readonly showFlashMessage: (type: 'error' | 'warning' | 'success', message: string) => void,
-    ) {
+    constructor(private readonly logger: LoggerService, private readonly environmentService: EnvironmentService, private readonly apiService: ApiService, getSettings: () => Promise<UserSettings>, private readonly getBasicInfo: () => {
+        hunter_id_hash: string;
+        mhhh_version: number;
+    }, private readonly showFlashMessage: (type: 'error' | 'warning' | 'success', message: string) => void) {
         void getSettings().then((settings) => {
             this.userSettings = settings;
         });

@@ -99,8 +99,7 @@ const tileDataSchema = otherTileDataSchema.or(
     z.discriminatedUnion('is_prize_unlocked', [
         hiddenPrizeTileDataSchema,
         revealedPrizeTileDataSchema,
-    ],
-    )
+    ])
 );
 
 const rowItemSchema = z.object({

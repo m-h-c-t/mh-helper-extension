@@ -13,7 +13,8 @@ export class SEHAjaxHandler extends AjaxSuccessHandler {
      */
     constructor(
         private readonly logger: LoggerService,
-        private readonly submissionService: SubmissionService) {
+        private readonly submissionService: SubmissionService
+    ) {
         super();
     }
 
@@ -27,7 +28,7 @@ export class SEHAjaxHandler extends AjaxSuccessHandler {
     }
 
     async execute(responseJSON: HgResponse): Promise<void> {
-        await this.recordEgg(responseJSON as HgResponseWithEggContents);
+        await this.recordEgg(responseJSON);
     }
 
     /**

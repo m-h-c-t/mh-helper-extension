@@ -11,9 +11,7 @@ export class UseConvertibleAjaxHandler extends ValidatedAjaxSuccessHandler<typeo
     readonly name = 'Use Convertible';
     readonly schema = hgConvertibleResponseSchema;
 
-    constructor(logger: LoggerService,
-        private readonly submissionService: SubmissionService
-    ) {
+    constructor(logger: LoggerService, private readonly submissionService: SubmissionService) {
         super(logger);
     }
 

@@ -41,9 +41,7 @@ export class OmniboxBackground {
         },
     };
 
-    constructor(private readonly logger: LoggerService,
-        private readonly environmentService: EnvironmentService
-    ) {
+    constructor(private readonly logger: LoggerService, private readonly environmentService: EnvironmentService) {
     }
 
     async init() {
@@ -63,7 +61,8 @@ export class OmniboxBackground {
         BrowserApi.addListener(chrome.omnibox.onInputCancelled, this.onInputStartedOrCancelled);
 
         await chrome.omnibox.setDefaultSuggestion({
-            description: 'MHCT Search - Prefix with "ar", "l", "m", "rm", "c", or "rc" to specify type.'});
+            description: 'MHCT Search - Prefix with "ar", "l", "m", "rm", "c", or "rc" to specify type.'
+        });
     }
 
     private onInputChanged = (text: string, suggest: (suggestions: chrome.omnibox.SuggestResult[]) => void) => {
@@ -154,7 +153,8 @@ export class OmniboxBackground {
 
     private onInputStartedOrCancelled = () => {
         void chrome.omnibox.setDefaultSuggestion({
-            description: 'MHCT Search - Prefix with "ar", "l", "m", "rm", "c", or "rc" to specify type.'});
+            description: 'MHCT Search - Prefix with "ar", "l", "m", "rm", "c", or "rc" to specify type.'
+        });
     };
 
     private async provideItemSuggestions(itemType: ItemType, query: string, suggest: (suggestions: chrome.omnibox.SuggestResult[]) => void) {
@@ -232,8 +232,7 @@ export class OmniboxBackground {
 
         // Flatten all aliases into searchable array
         const searchableAliases = prefixAliases.flatMap(({type, aliases}) =>
-            aliases.map(alias => ({alias, type}))
-        );
+            aliases.map(alias => ({alias, type})));
 
         const result = fuzzysort.go(prefix, searchableAliases, {key: 'alias', limit: 1});
 

@@ -18,7 +18,8 @@ export class SBFactoryAjaxHandler extends ValidatedAjaxSuccessHandler<typeof ven
      */
     constructor(
         logger: LoggerService,
-        private readonly submissionService: SubmissionService) {
+        private readonly submissionService: SubmissionService
+    ) {
         super(logger);
     }
 

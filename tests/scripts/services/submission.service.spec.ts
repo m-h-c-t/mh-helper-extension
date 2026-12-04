@@ -661,12 +661,12 @@ describe('SubmissionService', () => {
                     return Promise.resolve({
                         ok: true,
                         text: () => Promise.resolve('test-uuid')
-                    }) as unknown as Promise<Response>;
+                    });
                 } else {
                     return Promise.resolve({
                         ok: true,
                         json: () => Promise.resolve({invalid: 'response'})
-                    }) as unknown as Promise<Response>;
+                    });
                 }
             });
 
