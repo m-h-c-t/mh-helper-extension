@@ -10,6 +10,10 @@ updates:
     schedule:
       interval: monthly
     versioning-strategy: increase
+    ignore:
+      # Stay on TypeScript 6 for now
+      - dependency-name: "typescript"
+        versions: [">=7"]
     groups:
       all-dependencies:
         patterns:
