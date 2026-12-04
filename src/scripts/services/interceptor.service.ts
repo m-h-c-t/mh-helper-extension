@@ -1,13 +1,12 @@
-/* eslint-disable @typescript-eslint/no-misused-promises */
 // mswjs correctly handles promise listeners internally
 import type { ExtensionLog } from '@scripts/modules/extension-log/extension-log';
 
-import { BatchInterceptor, type ExtractEventNames } from '@mswjs/interceptors';
+import { BatchInterceptor } from '@mswjs/interceptors';
 import { FetchInterceptor } from '@mswjs/interceptors/fetch';
 import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest';
 import { hgResponseSchema, type HgResponse } from '@scripts/types/hg';
 import qs from 'qs';
-import { Emitter } from 'strict-event-emitter';
+import { Emitter, TypedEvent, type EventMap } from 'rettime';
 import z from 'zod';
 
 import type { SubmissionService } from './submission.service';
@@ -24,21 +23,47 @@ export interface ResponseEventParams extends RequestEventParams {
     response: HgResponse;
 }
 
+class InterceptorRequestEvent extends TypedEvent<void, void | Promise<void>, 'request'> implements RequestEventParams {
+    readonly url: URL;
+    readonly requestId: string;
+    readonly request: RequestBody;
+
+    constructor(params: RequestEventParams) {
+        super('request');
+        this.url = params.url;
+        this.requestId = params.requestId;
+        this.request = params.request;
+    }
+}
+
+class InterceptorResponseEvent extends TypedEvent<void, void | Promise<void>, 'response'> implements ResponseEventParams {
+    readonly url: URL;
+    readonly requestId: string;
+    readonly request: RequestBody;
+    readonly response: HgResponse;
+
+    constructor(params: ResponseEventParams) {
+        super('response');
+        this.url = params.url;
+        this.requestId = params.requestId;
+        this.request = params.request;
+        this.response = params.response;
+    }
+}
+
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type InterceptorEventMap = {
-    request: [
-        args: RequestEventParams
-    ];
-    response: [
-        args: ResponseEventParams
-    ];
+    request: InterceptorRequestEvent;
+    response: InterceptorResponseEvent;
 };
+
+export type InterceptorEventName = keyof InterceptorEventMap;
+
+export type InterceptorListener<EventName extends InterceptorEventName> = EventMap.Listener<InterceptorEventMap, EventName>;
 
 export interface RequestBody {
     [key: string]: undefined | string | RequestBody | (string | RequestBody)[];
 }
-
-export type PromiseLikeListener<Data extends unknown[]> = (...data: Data) => void | Promise<void>;
 
 /**
  * Service for intercepting HTTP requests and responses from MouseHunt game endpoints.
@@ -59,10 +84,7 @@ export class InterceptorService {
 
     private emitter: Emitter<InterceptorEventMap>;
 
-    constructor(private readonly logger: LoggerService,
-        private readonly extensionLog: ExtensionLog,
-        private readonly submissionService: SubmissionService,
-    ) {
+    constructor(private readonly logger: LoggerService, private readonly extensionLog: ExtensionLog, private readonly submissionService: SubmissionService) {
         this.emitter = new Emitter<InterceptorEventMap>();
 
         this.interceptor.on('request', async ({request, requestId}) => await this.processRequest(request, requestId));
@@ -71,46 +93,28 @@ export class InterceptorService {
         this.interceptor.apply();
     }
 
-    on<EventName extends ExtractEventNames<InterceptorEventMap>>(
+    on<EventName extends InterceptorEventName>(
         eventName: EventName,
-        listener: PromiseLikeListener<InterceptorEventMap[EventName]>,
+        listener: InterceptorListener<EventName>,
     ): this {
         this.emitter.on(eventName, listener);
         return this;
     }
 
-    once<EventName extends ExtractEventNames<InterceptorEventMap>>(
+    once<EventName extends InterceptorEventName>(
         eventName: EventName,
-        listener: PromiseLikeListener<InterceptorEventMap[EventName]>,
+        listener: InterceptorListener<EventName>,
     ): this {
         this.emitter.once(eventName, listener);
         return this;
     }
 
-    off<EventName extends ExtractEventNames<InterceptorEventMap>>(
+    off<EventName extends InterceptorEventName>(
         eventName: EventName,
-        listener: PromiseLikeListener<InterceptorEventMap[EventName]>,
+        listener: InterceptorListener<EventName>,
     ): this {
-        this.emitter.off(eventName, listener);
+        this.emitter.removeListener(eventName, listener);
         return this;
-    }
-
-    private async emitAsync<
-        EventName extends keyof InterceptorEventMap,
-    >(
-        eventName: EventName,
-        ...data: InterceptorEventMap[EventName]
-    ): Promise<void> {
-        const listeners = this.emitter.listeners(eventName);
-
-        if (listeners.length === 0) {
-            return;
-        }
-
-        for (const listener of listeners) {
-            // eslint-disable-next-line @typescript-eslint/await-thenable
-            await listener.apply(this.emitter, data);
-        }
     }
 
     private async processRequest(request: Request, requestId: string): Promise<void> {
@@ -126,13 +130,11 @@ export class InterceptorService {
             request: body,
         });
 
-        const eventData: RequestEventParams = {
+        await this.emitter.emitAsPromise(new InterceptorRequestEvent({
             url: new URL(request.url),
             requestId: requestId,
             request: body,
-        };
-
-        await this.emitAsync('request', eventData);
+        }));
     }
 
     private async processResponse(response: Response, request: Request, requestId: string) {
@@ -191,10 +193,7 @@ export class InterceptorService {
                 this.logger.error('Error while parsing Zod error context', e);
             }
 
-            await this.submissionService.submitZodError(request.url,
-                responseParseResult.error.issues,
-                context,
-            );
+            await this.submissionService.submitZodError(request.url, responseParseResult.error.issues, context);
 
             return;
         }
@@ -208,14 +207,12 @@ export class InterceptorService {
             response: responseParseResult.data,
         });
 
-        const eventData: ResponseEventParams = {
+        await this.emitter.emitAsPromise(new InterceptorResponseEvent({
             url: new URL(response.url),
             requestId: requestId,
             request: requestBody,
             response: responseParseResult.data,
-        };
-
-        await this.emitAsync('response', eventData);
+        }));
     }
 
     private isSupportedRequest(request: Request): boolean {
