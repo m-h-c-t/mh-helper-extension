@@ -1,8 +1,9 @@
-import tsConfigPaths from 'vite-tsconfig-paths';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
-    plugins: [tsConfigPaths()],
+    resolve: {
+        tsconfigPaths: true,
+    },
     test: {
         globals: true,
         coverage: {
