@@ -44,13 +44,10 @@ declare global {
     const apiService = new ApiService(() => mhhh_version);
     const environmentService = new EnvironmentService();
     const hgGlobals = new HgGlobalsService();
-    const submissionService = new SubmissionService(logger, environmentService, apiService, getSettingsAsync,
-        () => ({
-            hunter_id_hash,
-            mhhh_version,
-        }),
-        showFlashMessage
-    );
+    const submissionService = new SubmissionService(logger, environmentService, apiService, getSettingsAsync, () => ({
+        hunter_id_hash,
+        mhhh_version,
+    }), showFlashMessage);
     const interceptorService = new InterceptorService(logger, extensionLog, submissionService);
     const mouseRipApiService = new MouseRipApiService(apiService);
     const huntTracker = new HuntTracker(logger, interceptorService, apiService, submissionService, extensionLog, hgGlobals, mouseRipApiService, () => userSettings);
@@ -232,8 +229,7 @@ declare global {
             if (ev.data.mhct_message === 'crownSubmissionStatus') {
                 const counts = ev.data.submitted;
                 if (counts) {
-                    showFlashMessage('success',
-                        `Submitted ${counts} crowns for ${$('span[class*="titleBar-name"]').text()}.`);
+                    showFlashMessage('success', `Submitted ${counts} crowns for ${$('span[class*="titleBar-name"]').text()}.`);
                 } else if (counts != null) {
                     showFlashMessage('error', 'There was an issue submitting crowns on the backend.');
                 } else {

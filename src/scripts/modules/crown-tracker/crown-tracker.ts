@@ -121,23 +121,19 @@ export class CrownTracker {
 
         this.lastSentRequestTime = now;
         // Request King's Crowns
-        this.apiService.send('POST',
-            '/managers/ajax/pages/page.php',
-            {
-                sn: 'Hitgrab',
-                hg_is_ajax: '1',
-                page_class: 'HunterProfile',
-                page_arguments: {
-                    legacyMode: '',
-                    tab: 'kings_crowns',
-                    sub_tab: 'false',
-                    snuid: requestBody.page_arguments.snuid,
-                },
-                last_read_journal_entry_id: requestBody.last_read_journal_entry_id,
-                uh: requestBody.uh,
+        this.apiService.send('POST', '/managers/ajax/pages/page.php', {
+            sn: 'Hitgrab',
+            hg_is_ajax: '1',
+            page_class: 'HunterProfile',
+            page_arguments: {
+                legacyMode: '',
+                tab: 'kings_crowns',
+                sub_tab: 'false',
+                snuid: requestBody.page_arguments.snuid,
             },
-            false,
-        ).catch((error) => {
+            last_read_journal_entry_id: requestBody.last_read_journal_entry_id,
+            uh: requestBody.uh,
+        }, false).catch((error) => {
             this.logger.error('Failed to send King\'s Crown request', error);
         });
     }

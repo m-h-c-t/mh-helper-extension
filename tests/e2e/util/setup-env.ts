@@ -16,6 +16,10 @@ export const mockLoggerService = {
     mark: vi.fn(),
 } satisfies LoggerService;
 
+vi.mock('@scripts/services/logging', () => ({
+    ConsoleLogger: vi.fn().mockImplementation(function () { return mockLoggerService; }),
+}));
+
 beforeAll(async () => {
     nock.disableNetConnect();
     nock('https://api.mouse.rip')
@@ -39,7 +43,6 @@ afterAll(() => {
 
 function setupMain() {
     // vi.stubEnv('ENV', 'development');
-    mockConsole();
     stubContentScript();
     setupDOM();
     setupWindowGlobals();
@@ -56,15 +59,6 @@ function setupMain() {
         };
         window.addEventListener('message', listener);
     });
-}
-
-/**
- * Sets up mocks for common console logging functions
- */
-function mockConsole(): void {
-    vi.mock('@scripts/services/logging', () => ({
-        ConsoleLogger: vi.fn().mockImplementation(function () { return mockLoggerService; }),
-    }));
 }
 
 /**

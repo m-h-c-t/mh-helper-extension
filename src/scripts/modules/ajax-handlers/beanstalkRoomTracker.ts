@@ -95,15 +95,14 @@ export class BountifulBeanstalkRoomTrackerAjaxHandler extends AjaxSuccessHandler
             room: room.type,
         };
         try {
-            const response = await fetch('https://script.google.com/macros/s/AKfycbynfLfTaN6tnEYBE1Z9iPJEtO4xCCvsqHQqiu246JCKCUvwQU8WyICEJGzX45UF3HPmAA/exec',
-                {
-                    method: 'POST',
-                    headers: {
-                        // using 'application/json' causes cors issues b/c of fetch OPTIONS preflight
-                        'Content-Type': 'text/plain',
-                    },
-                    body: JSON.stringify(data),
-                });
+            const response = await fetch('https://script.google.com/macros/s/AKfycbynfLfTaN6tnEYBE1Z9iPJEtO4xCCvsqHQqiu246JCKCUvwQU8WyICEJGzX45UF3HPmAA/exec', {
+                method: 'POST',
+                headers: {
+                    // using 'application/json' causes cors issues b/c of fetch OPTIONS preflight
+                    'Content-Type': 'text/plain',
+                },
+                body: JSON.stringify(data),
+            });
 
             return response.ok;
         } catch (err) {

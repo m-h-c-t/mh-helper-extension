@@ -14,7 +14,8 @@ describe('ClawShotCityStager', () => {
 
         const message = {} as IntakeMessage;
         const preUser = {quests: {QuestClawShotCity: {
-            map_active: false, has_wanted_poster: false,
+            map_active: false,
+            has_wanted_poster: false,
         }}} as User;
         const postUser = {} as User;
         const journal = {};
@@ -28,7 +29,8 @@ describe('ClawShotCityStager', () => {
 
         const message = {} as IntakeMessage;
         const preUser = {quests: {QuestClawShotCity: {
-            map_active: false, has_wanted_poster: true,
+            map_active: false,
+            has_wanted_poster: true,
         }}} as User;
         const postUser = {} as User;
         const journal = {};
@@ -42,7 +44,8 @@ describe('ClawShotCityStager', () => {
 
         const message = {} as IntakeMessage;
         const preUser = {quests: {QuestClawShotCity: {
-            map_active: true, has_wanted_poster: false,
+            map_active: true,
+            has_wanted_poster: false,
         }}} as User;
         const postUser = {} as User;
         const journal = {};
