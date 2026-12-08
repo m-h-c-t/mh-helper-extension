@@ -68,17 +68,13 @@ export class HuntTracker {
         const snapshot = this.snapshotStore.latest();
 
         this.logger.debug('Fetching user object before hunting', performance.now());
-        const pageResponse = await this.apiService.send('POST',
-            '/managers/ajax/pages/page.php',
-            {
-                sn: 'Hitgrab',
-                hg_is_ajax: 1,
-                page_class: 'Camp',
-                last_read_journal_entry_id: this.hgGlobals.getLastReadJournalEntryId(),
-                uh: this.hgGlobals.getUser().unique_hash
-            },
-            true
-        );
+        const pageResponse = await this.apiService.send('POST', '/managers/ajax/pages/page.php', {
+            sn: 'Hitgrab',
+            hg_is_ajax: 1,
+            page_class: 'Camp',
+            last_read_journal_entry_id: this.hgGlobals.getLastReadJournalEntryId(),
+            uh: this.hgGlobals.getUser().unique_hash
+        }, true);
 
         const handleResponse = (responseEvent: ResponseEventParams) => {
             if (responseEvent.requestId !== requestEvent.requestId) {

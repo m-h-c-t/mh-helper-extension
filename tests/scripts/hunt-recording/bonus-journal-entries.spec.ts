@@ -11,7 +11,13 @@ import { mock } from 'vitest-mock-extended';
 
 const entry = (css_class: string, text = ''): JournalMarkup => ({
     render_data: {
-        entry_id: 1, css_class, entry_timestamp: 0, text, environment: '', entry_date: '', mouse_type: '',
+        entry_id: 1,
+        css_class,
+        entry_timestamp: 0,
+        text,
+        environment: '',
+        entry_date: '',
+        mouse_type: '',
     },
 });
 
@@ -53,8 +59,7 @@ describe('BonusJournalEntries', () => {
             .withInventory({gouda_cheese: {item_id: 98, name: 'Gouda Cheese', type: 'gouda_cheese', quantity: 1}})
             .build());
         const response = new HgResponseBuilder().withUnknown({inventory: []}).build();
-        const heater = entry('entry short misc custom desert_heater_base_trigger',
-            'The mouse dropped 3 <a class="" href="https://www.mousehuntgame.com/item.php?item_type=gouda_cheese">Gouda Cheese</a>');
+        const heater = entry('entry short misc custom desert_heater_base_trigger', 'The mouse dropped 3 <a class="" href="https://www.mousehuntgame.com/item.php?item_type=gouda_cheese">Gouda Cheese</a>');
 
         const bonus = bonusEntries.read([heater], response);
         bonusEntries.submitConvertibles(bonus, response.inventory);

@@ -91,7 +91,10 @@ describe('LinkedHuntEvidence', () => {
     it('builds linked evidence from a valid context', async () => {
         const ctx = validContext();
         expect(await buildLinkedHuntEvidence(ctx)).toEqual({
-            type: 'linked', before: ctx.snapshot!.response, after: ctx.after, entry: {...ctx.post.journal_markup![0], more_details: {}},
+            type: 'linked',
+            before: ctx.snapshot!.response,
+            after: ctx.after,
+            entry: {...ctx.post.journal_markup![0], more_details: {}},
         });
     });
 
@@ -144,11 +147,7 @@ describe('LinkedHuntEvidence', () => {
 
     it('accepts (rule 3) when the lowest entry id on the page is exactly maxEntryId + 1', async () => {
         const ctx = validContext();
-        setEntries(ctx,
-            [103, 'entry short linked catchsuccessloot'],
-            [102, 'entry short misc custom larryGift'],
-            [101, 'entry short itemtransaction shop_purchase'],
-        );
+        setEntries(ctx, [103, 'entry short linked catchsuccessloot'], [102, 'entry short misc custom larryGift'], [101, 'entry short itemtransaction shop_purchase']);
         expect(await buildLinkedHuntEvidence(ctx)).not.toBeNull();
     });
 

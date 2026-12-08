@@ -72,8 +72,7 @@ describe('isTurnEntry / isLinkedEntry', () => {
 
 describe('hgResponseSchema', () => {
     it('parses hunters_horn_message', () => {
-        const parsed = hgResponseSchema.parse({...new HgResponseBuilder().build(), success: 0,
-            hunters_horn_message: {type: 'recent_linked_turn', title: 't'}});
+        const parsed = hgResponseSchema.parse({...new HgResponseBuilder().build(), success: 0, hunters_horn_message: {type: 'recent_linked_turn', title: 't'}});
         expect(parsed.hunters_horn_message?.type).toBe('recent_linked_turn');
     });
 

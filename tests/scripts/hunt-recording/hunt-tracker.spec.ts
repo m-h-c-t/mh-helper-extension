@@ -257,8 +257,13 @@ describe('HuntTracker', () => {
                     .withUser(withTurn(linkedTimestamp - 900))
                     .withJournalMarkup([{
                         render_data: {
-                            entry_id: 100, css_class: 'entry short active catchsuccess', entry_timestamp: linkedTimestamp - 900,
-                            text: '', environment: '', entry_date: '', mouse_type: '',
+                            entry_id: 100,
+                            css_class: 'entry short active catchsuccess',
+                            entry_timestamp: linkedTimestamp - 900,
+                            text: '',
+                            environment: '',
+                            entry_date: '',
+                            mouse_type: '',
                         },
                     }])
                     .build(),
@@ -270,8 +275,7 @@ describe('HuntTracker', () => {
                 .withPage({journal: {entries_string:
                     `<div class='entry short linked catchsuccess' data-entry-id='${linkedEntryId}'></div>` +
                     bonusEntries.map(e => `<div class='${e.render_data.css_class}' data-entry-id='${e.render_data.entry_id}'></div>`).join('') +
-                    `<div class='entry short active catchsuccess' data-entry-id='100'></div>`,
-                }})
+                    `<div class='entry short active catchsuccess' data-entry-id='100'></div>`}})
                 .withUnknown({inventory: []})
                 .build();
 
@@ -290,8 +294,13 @@ describe('HuntTracker', () => {
                 .withUser(withTurn(linkedTimestamp))
                 .withJournalMarkup([{
                     render_data: {
-                        entry_id: linkedEntryId, css_class: 'entry short linked catchsuccess', entry_timestamp: linkedTimestamp,
-                        text, environment: 'Test Environment', entry_date: '', mouse_type: 'mhct',
+                        entry_id: linkedEntryId,
+                        css_class: 'entry short linked catchsuccess',
+                        entry_timestamp: linkedTimestamp,
+                        text,
+                        environment: 'Test Environment',
+                        entry_date: '',
+                        mouse_type: 'mhct',
                     },
                 }, ...bonusEntries])
                 .withUnknown({success: 0, hunters_horn_message: {type: 'recent_linked_turn'}})
