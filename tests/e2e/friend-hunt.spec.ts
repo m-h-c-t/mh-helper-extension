@@ -18,8 +18,9 @@ const realSetTimeout = globalThis.setTimeout;
 describe('MHCT Friend Hunt Submission', () => {
     let server: MockServer;
     let intakeRequests: string[];
-    const recordIntake = (req: {path?: string}) => {
-        intakeRequests.push(req.path ?? '');
+    // nock 15 emits scope 'request' events with a fetch Request.
+    const recordIntake = (req: Request) => {
+        intakeRequests.push(new URL(req.url).pathname);
     };
 
     beforeEach(() => {
