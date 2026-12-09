@@ -63,10 +63,10 @@ describe('Valour Rift', () => {
     function getValourRiftLocation() {
         return {
             location:
-            {
-                id: 62, // Could be 0 for testing, but it is the real id
-                name: 'Valour Rift',
-            },
+                {
+                    id: 62, // Could be 0 for testing, but it is the real id
+                    name: 'Valour Rift',
+                },
         };
     }
 });

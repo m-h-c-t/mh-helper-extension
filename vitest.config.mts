@@ -1,8 +1,9 @@
-import tsConfigPaths from 'vite-tsconfig-paths';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
-    plugins: [tsConfigPaths()],
+    resolve: {
+        tsconfigPaths: true,
+    },
     test: {
         globals: true,
         coverage: {
@@ -20,9 +21,19 @@ export default defineConfig({
             },
             {
                 extends: true,
+                resolve: {
+                    // Use the browser interceptors that the extension ships with. The node versions can't be
+                    // applied alongside nock's since mswjs only allows `fetch` to be patched once per build.
+                    alias: [
+                        {
+                            find: /^@mswjs\/interceptors\/(fetch|XMLHttpRequest)$/,
+                            replacement: '@mswjs/interceptors/$1/web',
+                        },
+                    ],
+                },
                 test: {
                     name: 'e2e',
-                    environment: 'happy-dom',
+                    environment: './tests/e2e/util/environment.ts',
                     include: ['tests/e2e/**/*.{test,spec}.{js,ts,tsx}'],
                     testTimeout: 60000,
                     setupFiles: [

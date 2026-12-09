@@ -15,8 +15,7 @@ const treasureMapResponseSchema = hgResponseSchema.extend({
             .replace(/ treasure/i, '')
             .replace(/rare /i, '')
             .replace(/common /i, '')
-            .replace(/Ardouous/i, 'Arduous'),
-        ),
+            .replace(/Ardouous/i, 'Arduous')),
         map_id: z.coerce.number(),
         goals: z.object({
             mouse: z.array(z.object({
@@ -30,8 +29,7 @@ const treasureMapResponseSchema = hgResponseSchema.extend({
 type TreasureMapResponse = z.infer<typeof treasureMapResponseSchema>;
 
 export class TreasureMapHandler extends ValidatedAjaxSuccessHandler<typeof treasureMapResponseSchema> {
-    constructor(logger: LoggerService,
-        private readonly submissionService: SubmissionService) {
+    constructor(logger: LoggerService, private readonly submissionService: SubmissionService) {
         super(logger);
     }
 

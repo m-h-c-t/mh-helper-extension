@@ -42,7 +42,8 @@
     },
   },
   "include": [
-    "**/*.ts"
+    "**/*.ts",
+    "vitest.config.mts"
   ],
   "exclude": [
     "node_modules",

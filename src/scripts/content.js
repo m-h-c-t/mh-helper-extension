@@ -100,28 +100,25 @@ import { HornHud } from './util/hornHud';
     });
 
     // Handle messages from embedded script (main.js)
-    window.addEventListener('message',
-        (event) => {
+    window.addEventListener('message', (event) => {
         // Only accept messages from window with our embedded script
-            if (event.source != window) {
-                return;
-            }
+        if (event.source != window) {
+            return;
+        }
 
-            // Lots of MessageEvents are sent, so only respond to ones we know about.
-            const data = event.data;
-            if (data.mhct_settings_request === 1) {
-                event.source.postMessage({
-                    mhct_settings_response: 1,
-                    settings: userSettings,
-                }, event.origin);
-            } else if (data.mhct_finish_load === 1) {
-                showTsituLoader();
-            } else if (data.mhct_display_message === 1) {
-                displayFlashMessage(data.type, data.message);
-            }
-        },
-        false
-    );
+        // Lots of MessageEvents are sent, so only respond to ones we know about.
+        const data = event.data;
+        if (data.mhct_settings_request === 1) {
+            event.source.postMessage({
+                mhct_settings_response: 1,
+                settings: userSettings,
+            }, event.origin);
+        } else if (data.mhct_finish_load === 1) {
+            showTsituLoader();
+        } else if (data.mhct_display_message === 1) {
+            displayFlashMessage(data.type, data.message);
+        }
+    }, false);
 
     /**
      * Promise to show Tsitu's menu via the embedded script.
@@ -149,8 +146,7 @@ import { HornHud } from './util/hornHud';
         const showError = userSettings['notification-error-messages'];
 
         if ((type === 'success' && !showSuccess) ||
-            (type !== 'success' && !showError)
-        ) {
+            (type !== 'success' && !showError)) {
             return;
         }
 

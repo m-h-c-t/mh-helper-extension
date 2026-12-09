@@ -4,6 +4,8 @@ import { UserBuilder } from '@tests/utility/builders';
 import $ from 'jquery';
 import nock from 'nock';
 
+import { mouseRipItems } from './mouseRipItems';
+
 export const mockLoggerService = {
     debug: vi.fn(),
     info: vi.fn(),
@@ -14,8 +16,17 @@ export const mockLoggerService = {
     mark: vi.fn(),
 } satisfies LoggerService;
 
+vi.mock('@scripts/services/logging', () => ({
+    ConsoleLogger: vi.fn().mockImplementation(function () { return mockLoggerService; }),
+}));
+
 beforeAll(async () => {
     nock.disableNetConnect();
+    nock('https://api.mouse.rip')
+        .defaultReplyHeaders({'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'})
+        .get('/items')
+        .query({fields: 'id,type,name'})
+        .reply(200, mouseRipItems);
     const mainLoaded = setupMain();
     vi
         .useFakeTimers()
@@ -32,7 +43,6 @@ afterAll(() => {
 
 function setupMain() {
     // vi.stubEnv('ENV', 'development');
-    mockConsole();
     stubContentScript();
     setupDOM();
     setupWindowGlobals();
@@ -49,15 +59,6 @@ function setupMain() {
         };
         window.addEventListener('message', listener);
     });
-}
-
-/**
- * Sets up mocks for common console logging functions
- */
-function mockConsole(): void {
-    vi.mock('@scripts/services/logging', () => ({
-        ConsoleLogger: vi.fn().mockImplementation(function () { return mockLoggerService; }),
-    }));
 }
 
 /**

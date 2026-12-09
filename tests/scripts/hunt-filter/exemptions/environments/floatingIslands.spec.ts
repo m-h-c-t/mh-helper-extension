@@ -72,8 +72,7 @@ describe('Floating Islands exemptions', () => {
             });
         });
 
-        function setHuntingSiteAtts(preAttributes: Partial<FloatingIslandHuntingSiteAtts>,
-            postAttributes: Partial<FloatingIslandHuntingSiteAtts>) {
+        function setHuntingSiteAtts(preAttributes: Partial<FloatingIslandHuntingSiteAtts>, postAttributes: Partial<FloatingIslandHuntingSiteAtts>) {
             preUser.quests = {
                 QuestFloatingIslands: {
                     hunting_site_atts: Object.assign({}, stageTest.getDefaultEnvironmentAtts(), preAttributes),
