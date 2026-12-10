@@ -47,6 +47,22 @@ describe('HornPrompt', () => {
         expect(onSound).toHaveBeenCalledTimes(1);
     });
 
+    it.each(['h', 'H'])('"%s" key closes and sounds', (key) => {
+        prompt.show();
+        getButton('dismiss').dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, composed: true}));
+
+        expect(getDialog().open).toBe(false);
+        expect(onSound).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['ctrlKey', 'altKey', 'metaKey'])('"h" with %s does not sound', (modifier) => {
+        prompt.show();
+        getButton('sound').dispatchEvent(new KeyboardEvent('keydown', {key: 'h', [modifier]: true, bubbles: true, composed: true}));
+
+        expect(getDialog().open).toBe(true);
+        expect(onSound).not.toHaveBeenCalled();
+    });
+
     it('Dismiss closes without sounding', () => {
         prompt.show();
         getButton('dismiss').click();

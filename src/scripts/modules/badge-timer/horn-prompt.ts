@@ -51,7 +51,7 @@ button:focus-visible {
 
 /**
  * Modal "Horn is ready!" prompt drawn over the MouseHunt page.
- * Space/Enter sound the horn (the Sound horn button has focus), Esc and clicking outside the box dismiss.
+ * Space/Enter (the Sound horn button has focus) and 'h' sound the horn; Esc and clicking outside the box dismiss.
  * Rendered inside a Shadow DOM so page styles and prompt styles don't affect each other.
  */
 export class HornPrompt {
@@ -83,6 +83,11 @@ export class HornPrompt {
         }
     }
 
+    private sound(): void {
+        this.close();
+        void this.onSound();
+    }
+
     private ensureDom(): void {
         if (this.host) {
             return;
@@ -109,11 +114,16 @@ export class HornPrompt {
         const soundButton = dialog.querySelector<HTMLButtonElement>('[data-action="sound"]')!;
         const dismissButton = dialog.querySelector<HTMLButtonElement>('[data-action="dismiss"]')!;
 
-        soundButton.addEventListener('click', () => {
-            this.close();
-            void this.onSound();
-        });
+        soundButton.addEventListener('click', () => this.sound());
         dismissButton.addEventListener('click', () => this.close());
+
+        // 'h' is the game's own horn hotkey: let it sound the horn from the prompt too
+        dialog.addEventListener('keydown', (event) => {
+            if (event.key.toLowerCase() === 'h' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+                event.preventDefault();
+                this.sound();
+            }
+        });
 
         // Esc: we own closing so behaviour is the same across browsers
         dialog.addEventListener('cancel', (event) => {
