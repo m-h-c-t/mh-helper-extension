@@ -123,8 +123,12 @@ export class BonusJournalEntries {
             void this.extensionLog.log(LogLevel.Info, {
                 prize_mouse_journal: markup,
             });
-        } else if (css_class.search(/desert_heater_base_trigger/) !== -1 && css_class.search(/fail/) === -1) {
-            // Handle a Desert Heater Base loot proc.
+        } else if (css_class.search(/\bactive\b/) === -1 && css_class.search(/desert_heater_base_trigger/) !== -1) {
+            // Pool original, Chrome, and Ultimate Chrome drops under Desert Heater Base.
+            if (css_class.search(/fail/) !== -1) {
+                return true;
+            }
+
             const quantityRegex = /mouse dropped ([\d,]+) <a class/;
             const nameRegex = />(.+?)<\/a>/g; // "g" flag used for stickiness
             const quantityMatch = quantityRegex.exec(data);
@@ -178,7 +182,12 @@ export class BonusJournalEntries {
                     quantity: 1,
                 }, {type: resultItem});
             }
-        } else if (css_class.search(/queso_cannonstorm_base_trigger/) !== -1) {
+        } else if (css_class.search(/\bactive\b/) === -1 && css_class.search(/queso_cannonstorm_base_trigger/) !== -1) {
+            // Pool original, Chrome, and Ultimate Chrome drops under Queso Cannonstorm Base.
+            if (css_class.search(/fail/) !== -1 || data.includes('nothing was found within the rubble')) {
+                return true;
+            }
+
             const qcbprocRegex = /item\.php\?item_type=(.*?)"/g;
             const matchResults = [...data.matchAll(qcbprocRegex)];
             if (matchResults.length == 4) {
@@ -188,6 +197,24 @@ export class BonusJournalEntries {
                     name: 'Queso Cannonstorm Base',
                     quantity: 1,
                 }, {type: matchResults[2][1]});
+            }
+        } else if (css_class.search(/aurora_base_trigger/) !== -1) {
+            // Aurora, Chrome Essential Living Garden, and Ultimate Chrome share this proc class.
+            if (css_class.search(/fail/) !== -1) {
+                return true;
+            }
+
+            const essenceRegex = /(?:([\d,]+)\s+)?<a\b[^>]*href=["'][^"']*item\.php\?item_type=(essence_[a-i]_crafting_item)["'][^>]*>/;
+            const essenceMatch = essenceRegex.exec(data);
+            if (essenceMatch) {
+                const lootQty = parseInt((essenceMatch[1] ?? '1').replace(/,/g, ''), 10);
+                if (lootQty > 0) {
+                    addConvertible({
+                        id: 2865, // Aurora Base's item ID
+                        name: 'Aurora Base',
+                        quantity: 1,
+                    }, {type: essenceMatch[2]}, lootQty);
+                }
             }
         } else if (css_class.search(/alchemists_cookbook_base_bonus/) !== -1) {
             bonus.moreDetails.alchemists_cookbook_base_bonus = true;

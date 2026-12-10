@@ -70,6 +70,44 @@ describe('BonusJournalEntries', () => {
         );
     });
 
+    it.each(['desert_heater_base_trigger', 'queso_cannonstorm_base_trigger'])(
+        'keeps active hunt entries with %s in the hunt journal',
+        (trigger) => {
+            const hunt = entry(`entry short active catchsuccess ${trigger}`);
+            const bonus = bonusEntries.read([hunt], new HgResponseBuilder().build());
+
+            expect(bonus.others).toEqual([hunt]);
+            expect(bonus.convertibles).toEqual([]);
+        },
+    );
+
+    it.each([
+        {label: 'a successful proc', extraClass: '', message: 'revealing loot', expectedCount: 1},
+        {label: 'a failed proc', extraClass: ' fail', message: 'revealing loot', expectedCount: 0},
+        {label: 'empty rubble', extraClass: '', message: 'nothing was found within the rubble', expectedCount: 0},
+    ])('finds $expectedCount Queso Cannonstorm drops for $label', ({extraClass, message, expectedCount}) => {
+        const items = '<a href="item.php?item_type=queso">Queso</a>'.repeat(4);
+        const proc = entry(`entry short misc custom queso_cannonstorm_base_trigger${extraClass}`, `${message} ${items}`);
+        const bonus = bonusEntries.read([proc], new HgResponseBuilder().build());
+
+        expect(bonus.convertibles).toHaveLength(expectedCount);
+        expect(bonus.others).toEqual([]);
+    });
+
+    it.each([['', 1], ['1,234 ', 1234]])('submits Aurora essence with the quantity prefix %j', (prefix, quantity) => {
+        const response = new HgResponseBuilder().withInventory({
+            essence_a_crafting_item: {item_id: 1, name: 'Aleth Essence', type: 'essence_a_crafting_item', quantity: 1},
+        }).build();
+        const proc = entry('entry short misc custom aurora_base_trigger', `The base found ${prefix}<a href="item.php?item_type=essence_a_crafting_item">Aleth Essence</a>`);
+        const bonus = bonusEntries.read([proc], response);
+        bonusEntries.submitConvertibles(bonus, response.inventory);
+
+        expect(submissionService.submitItemConvertible).toHaveBeenCalledExactlyOnceWith(
+            {id: 2865, name: 'Aurora Base', quantity: 1},
+            [{id: 1, name: 'Aleth Essence', quantity}],
+        );
+    });
+
     it('returns the entries that are not bonus entries', () => {
         const hunt = entry('entry short active catchsuccess');
         const bonus = bonusEntries.read([entry('entry short misc custom pirate_sleigh_trigger'), hunt], new HgResponseBuilder().build());
