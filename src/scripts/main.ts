@@ -178,7 +178,8 @@ declare global {
 
     function shouldFilter(level: LogLevel) {
         let filterLevel = LogLevel.Info;
-        switch (userSettings['general-log-level'] ?? '') {
+        // userSettings is undefined until getSettingsAsync resolves; options.html stores 'warning'
+        switch ((userSettings?.['general-log-level'] ?? '') as string) {
             case 'debug':
                 filterLevel = LogLevel.Debug;
                 break;
@@ -186,13 +187,15 @@ declare global {
                 filterLevel = LogLevel.Info;
                 break;
             case 'warn':
+            case 'warning':
                 filterLevel = LogLevel.Warn;
                 break;
             case 'error':
                 filterLevel = LogLevel.Error;
                 break;
         }
-        return !isDev && level <= filterLevel;
+        // Skip only messages below the configured level
+        return !isDev && level < filterLevel;
     };
 
     // Listening for calls
