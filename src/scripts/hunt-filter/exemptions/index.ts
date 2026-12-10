@@ -17,6 +17,7 @@ import { quesoGeyserExemptions } from './environments/quesoGeyser';
 import { schoolOfSorceryExemptions } from './environments/schoolOfSorcery';
 import { superBrieFactoryExemptions } from './environments/superBrieFactory';
 import { valourRiftExemptions } from './environments/valourRift';
+import { winterSkyRaidExemptions } from './environments/winterSkyRaid';
 import { globalExemptions } from './global';
 
 export const MessageExemptions: IMessageExemption[] = [
@@ -39,4 +40,5 @@ export const MessageExemptions: IMessageExemption[] = [
     ...schoolOfSorceryExemptions,
     ...superBrieFactoryExemptions,
     ...valourRiftExemptions,
+    ...winterSkyRaidExemptions,
 ];

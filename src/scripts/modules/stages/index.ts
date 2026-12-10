@@ -38,6 +38,7 @@ import { ToxicSpillStager } from './environments/toxicSpill';
 import { TwistedGardenStager } from './environments/twistedGarden';
 import { ValourRiftStager } from './environments/valourRift';
 import { WhiskerWoodsRiftStager } from './environments/whiskerWoodsRift';
+import { WinterSkyRaidStager } from './environments/winterSkyRaid';
 import { ZokorStager } from './environments/zokor';
 import { type IStager } from './stages.types';
 
@@ -82,6 +83,7 @@ const stageModules: IStager[] = [
     new TwistedGardenStager(),
     new WhiskerWoodsRiftStager(),
     new ValourRiftStager(),
+    new WinterSkyRaidStager(),
     new ZokorStager(),
 ];
 
