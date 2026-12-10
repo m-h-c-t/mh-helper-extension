@@ -119,6 +119,7 @@ export class HornPrompt {
         dialog.addEventListener('cancel', (event) => {
             event.preventDefault();
             this.close();
+            this.swallowNextEscapeKeyup();
         });
 
         // A click whose target is the dialog itself landed on the backdrop: the content wrapper fills the box
@@ -128,13 +129,30 @@ export class HornPrompt {
             }
         });
 
-        // Keep prompt keys away from the game's keyboard shortcuts
-        host.addEventListener('keydown', event => event.stopPropagation());
+        // Keep prompt keys away from the game's (and our own) keyboard shortcuts
+        for (const type of ['keydown', 'keyup', 'keypress']) {
+            host.addEventListener(type, event => event.stopPropagation());
+        }
 
         shadow.append(style, dialog);
 
         this.host = host;
         this.dialog = dialog;
         this.soundButton = soundButton;
+    }
+
+    /**
+     * Esc closes the dialog on keydown, so focus is back on the page by the time its keyup fires.
+     * Swallow that keyup before page handlers (e.g. "Esc closes popups") act on it.
+     */
+    private swallowNextEscapeKeyup(): void {
+        const handler = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') {
+                return;
+            }
+            event.stopImmediatePropagation();
+            window.removeEventListener('keyup', handler, true);
+        };
+        window.addEventListener('keyup', handler, true);
     }
 }

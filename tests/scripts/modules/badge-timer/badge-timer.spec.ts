@@ -3,8 +3,10 @@ import type { InterceptorService } from '@scripts/services/interceptor.service';
 
 import { BadgeTimer } from '@scripts/modules/badge-timer/badge-timer';
 import { HornPrompt } from '@scripts/modules/badge-timer/horn-prompt';
+import { HornHud } from '@scripts/util/hornHud';
 
 vi.mock('@scripts/modules/badge-timer/horn-prompt');
+vi.mock('@scripts/util/hornHud');
 
 const messenger = vi.hoisted(() => ({
     onMessage: vi.fn(),
@@ -57,6 +59,19 @@ describe('BadgeTimer', () => {
 
         expect(prompt.show).toHaveBeenCalledTimes(1);
         expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        {ready: true, sounds: 1},
+        {ready: false, sounds: 0},
+    ])('prompt Sound horn with horn ready=$ready sounds $sounds time(s)', async ({ready, sounds}) => {
+        vi.mocked(HornHud.isHornReady).mockReturnValue(ready);
+        vi.mocked(HornHud.soundHorn).mockClear().mockResolvedValue(undefined);
+        const onSound = vi.mocked(HornPrompt).mock.calls[0][0];
+
+        await onSound();
+
+        expect(HornHud.soundHorn).toHaveBeenCalledTimes(sounds);
     });
 
     it('closes prompt when horn is no longer ready', async () => {

@@ -310,7 +310,7 @@ export class HornHud {
     /**
      * Check if the horn is in the ready state
      */
-    private static isHornReady() {
+    public static isHornReady() {
         return this.getTimerDOM()?.classList.contains('ready') ?? false;
     }
 

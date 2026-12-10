@@ -13,7 +13,12 @@ export const badgeTimerWindowMessenger = defineWindowMessaging<BadgeTimerProtoco
 });
 
 export class BadgeTimer {
-    private readonly hornPrompt = new HornPrompt(() => this.soundHorn());
+    // The prompt can outlive readiness (e.g. horn sounded from another tab), so check again before sounding
+    private readonly hornPrompt = new HornPrompt(async () => {
+        if (HornHud.isHornReady()) {
+            await this.soundHorn();
+        }
+    });
 
     constructor(
         private readonly interceptorService: InterceptorService

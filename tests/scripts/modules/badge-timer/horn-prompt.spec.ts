@@ -106,14 +106,33 @@ describe('HornPrompt', () => {
         expect(getDialog().open).toBe(true);
     });
 
-    it.each([' ', 'Enter', 'Escape'])('keydown "%s" inside the prompt does not reach document listeners', (key) => {
+    describe.each(['keydown', 'keyup', 'keypress'])('%s', (type) => {
+        it.each([' ', 'Enter', 'Escape'])('"%s" inside the prompt does not reach document listeners', (key) => {
+            const spy = vi.fn();
+            document.addEventListener(type, spy);
+            prompt.show();
+
+            getButton('sound').dispatchEvent(new KeyboardEvent(type, {key, bubbles: true, composed: true}));
+
+            expect(spy).not.toHaveBeenCalled();
+            document.removeEventListener(type, spy);
+        });
+    });
+
+    it('Escape keyup after Esc-dismiss does not reach the page', () => {
         const spy = vi.fn();
-        document.addEventListener('keydown', spy);
+        document.addEventListener('keyup', spy);
         prompt.show();
 
-        getButton('sound').dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, composed: true}));
+        // Esc keydown closes the dialog; focus returns to the page, so the keyup lands outside the prompt
+        getDialog().dispatchEvent(new Event('cancel', {cancelable: true}));
+        document.body.dispatchEvent(new KeyboardEvent('keyup', {key: 'Escape', bubbles: true}));
 
         expect(spy).not.toHaveBeenCalled();
-        document.removeEventListener('keydown', spy);
+
+        // Only that one keyup is swallowed
+        document.body.dispatchEvent(new KeyboardEvent('keyup', {key: 'Escape', bubbles: true}));
+        expect(spy).toHaveBeenCalledTimes(1);
+        document.removeEventListener('keyup', spy);
     });
 });
