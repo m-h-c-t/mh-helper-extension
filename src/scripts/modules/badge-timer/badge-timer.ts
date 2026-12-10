@@ -6,11 +6,15 @@ import { defineWindowMessaging } from '@webext-core/messaging/page';
 
 import type { BadgeTimerProtocolMap, TurnState } from './badge-timer.types';
 
+import { HornPrompt } from './horn-prompt';
+
 export const badgeTimerWindowMessenger = defineWindowMessaging<BadgeTimerProtocolMap>({
     namespace: 'mhct-helper-extension_badgeTimer',
 });
 
 export class BadgeTimer {
+    private readonly hornPrompt = new HornPrompt(() => this.soundHorn());
+
     constructor(
         private readonly interceptorService: InterceptorService
     ) {
@@ -47,9 +51,15 @@ export class BadgeTimer {
 
     async handleResponse(request: RequestBody, response: HgResponse) {
         if (request.action === 'logout') {
+            this.hornPrompt.close();
             await badgeTimerWindowMessenger.sendMessage('sendLoggedOut');
         } else {
-            await badgeTimerWindowMessenger.sendMessage('sendTurnState', this.getTurnState(response.user));
+            const turnState = this.getTurnState(response.user);
+            // Horn no longer ready (sounded, King's Reward, logged out): the prompt is stale
+            if (!turnState.success || turnState.nextActiveTurnSeconds > 0) {
+                this.hornPrompt.close();
+            }
+            await badgeTimerWindowMessenger.sendMessage('sendTurnState', turnState);
         }
     }
 
@@ -92,9 +102,7 @@ export class BadgeTimer {
         await HornHud.soundHorn();
     }
 
-    private async confirmHorn() {
-        if (confirm('Horn is Ready! Sound it?')) {
-            await this.soundHorn();
-        }
+    private confirmHorn() {
+        this.hornPrompt.show();
     }
 };
