@@ -316,17 +316,15 @@ export class BadgeTimerBackground {
     }
 
     /**
-     * Show a background alert that doesn't steal focus.
+     * Show the horn-ready prompt in the MouseHunt page without activating its tab.
      * @param tabId - The MouseHunt tab ID
      */
     private async showBackgroundAlert(tabId: number): Promise<void> {
-        if (confirm('MouseHunt Horn is Ready! Sound it now?')) {
-            await badgeTimerExtensionMessenger.sendMessage('soundHorn', undefined, tabId);
-        }
+        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', undefined, tabId);
     }
 
     /**
-     * Show an intrusive alert that focuses the MouseHunt tab.
+     * Activate the MouseHunt tab and show the horn-ready prompt in the page.
      * @param tabId - The MouseHunt tab ID
      */
     private async showIntrusiveAlert(tabId: number): Promise<void> {

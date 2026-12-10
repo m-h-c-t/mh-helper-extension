@@ -121,8 +121,3 @@ qs$('#play_sound').addEventListener('click', () => {
     mySound.volume = document.getElementById('horn_volume').value / 100;
     mySound.play();
 });
-
-// if firefox, hide background option from alert-type select
-if (navigator.userAgent.includes('Firefox')) {
-    qs$('#alert-type').querySelector('option[value="background"]').style.display = 'none';
-}
