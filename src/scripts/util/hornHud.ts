@@ -2,47 +2,122 @@
  * Utility class to assist in interacting with/gathering info on the horn in the HUD
  * This class can only be uses from contexts that have access to DOM.
  */
+type MessageType = 'success' | 'warning' | 'error';
+
+type DisplayResult = 'done' | 'interrupted';
+
+interface QueuedMessage {
+    message: string;
+    type: MessageType;
+    resolve: () => void;
+}
+
+const MESSAGE_ACTIVE_CLASS = 'huntersHornView__message--active';
+const MHCT_MESSAGE_CLASS = 'mhct-hornMessage';
+const GAME_MESSAGE_OBSCURED_CLASS = 'mhct-hornMessage--obscured';
+// Matches the game's .huntersHornView__message transition duration
+const TRANSITION_MS = 300;
+// Game timed messages last 3-5s. Safety net in case one is never cleared (e.g. HUD re-rendered).
+const MAX_GAME_MESSAGE_WAIT_MS = 10_000;
+
 export class HornHud {
-    private static messageQueue: {message: string, type: 'success' | 'warning' | 'error'}[] = [];
+    private static messageQueue: QueuedMessage[] = [];
     private static isProcessingQueue = false;
 
-    public static async showMessage(
-        message: string,
-        type: 'success' | 'warning' | 'error' = 'success'
-    ) {
-        this.messageQueue.push({message, type});
+    /**
+     * Queue a message to show in the horn area. Messages are shown one at a time, each until its
+     * timer runs out or the user dismisses it.
+     *
+     * MHCT messages are rendered in their own element next to the game's message element. The game's
+     * element is never modified beyond being temporarily obscured, so the game stays in full control of
+     * its own messages (timers, click handlers, clearing).
+     *
+     * Game messages take priority:
+     * - Timed (countdown) messages, e.g. a friend hunt, are always shown in full first. If one appears
+     *   while an MHCT message is showing, the MHCT message steps aside and is shown again afterwards.
+     * - Persistent messages, e.g. out of bait, are covered while the MHCT message shows, then revealed.
+     *
+     * @returns A promise that resolves once this message has been removed.
+     */
+    public static showMessage(message: string, type: MessageType = 'success'): Promise<void> {
+        return new Promise<void>((resolve) => {
+            this.messageQueue.push({message, type, resolve});
 
-        if (!this.isProcessingQueue) {
-            await this.processQueue();
-        }
+            if (!this.isProcessingQueue) {
+                void this.processQueue();
+            }
+        });
     }
 
     private static async processQueue() {
         this.isProcessingQueue = true;
 
-        while (this.messageQueue.length > 0) {
-            const {message, type} = this.messageQueue.shift()!;
-            await this.displayMessage(message, type);
-        }
+        try {
+            while (this.messageQueue.length > 0) {
+                await this.waitForTimedGameMessage();
 
-        this.isProcessingQueue = false;
+                const queued = this.messageQueue.shift()!;
+                let result: DisplayResult = 'done';
+                try {
+                    result = await this.displayMessage(queued.message, queued.type);
+                } finally {
+                    if (result === 'interrupted') {
+                        // Show it again once the game's message is finished
+                        this.messageQueue.unshift(queued);
+                    } else {
+                        queued.resolve();
+                    }
+                }
+            }
+        } finally {
+            this.isProcessingQueue = false;
+        }
     }
 
-    private static async displayMessage(
-        message: string,
-        type: 'success' | 'warning' | 'error'
-    ) {
-        const messageDom = this.getMessageDOM();
-        if (messageDom === null) {
+    /**
+     * Resolves once the game is not showing a timed message (one with a running countdown).
+     */
+    private static async waitForTimedGameMessage() {
+        const gameMessageDom = this.getMessageDOM();
+        if (gameMessageDom === null || !this.hasTimedGameMessage()) {
             return;
+        }
+
+        await new Promise<void>((resolve) => {
+            const finish = () => {
+                observer.disconnect();
+                clearTimeout(timeout);
+                resolve();
+            };
+            const observer = new MutationObserver(() => {
+                if (!this.hasTimedGameMessage()) {
+                    finish();
+                }
+            });
+            observer.observe(gameMessageDom, {attributes: true, attributeFilter: ['class'], childList: true, subtree: true});
+            const timeout = setTimeout(finish, MAX_GAME_MESSAGE_WAIT_MS);
+        });
+
+        // Let the game's message animate out before ours takes the spot
+        await new Promise(r => setTimeout(r, TRANSITION_MS));
+    }
+
+    /**
+     * Whether the game's message is active and has a countdown that's still running
+     */
+    private static hasTimedGameMessage() {
+        return this.isMessageActive() &&
+            this.getMessageDOM()?.querySelector('.huntersHornMessageView__countdown:not(.huntersHornMessageView__countdown--complete)') != null;
+    }
+
+    private static async displayMessage(message: string, type: MessageType): Promise<DisplayResult> {
+        const messageDom = this.getOrCreateMhctMessageDOM();
+        if (messageDom === null) {
+            return 'done';
         }
 
         const messageTitle = 'MHCT';
         const duration = 2000 + 2000 * (type !== 'success' ? 1 : 0);
-
-        // if there is already a message active, we'll restore it later
-        const hasPreviousMessage = this.isMessageActive();
-        const previousMessage = messageDom.innerHTML;
 
         const messageView = document.createElement('div');
         messageView.classList.add(
@@ -73,34 +148,79 @@ export class HornHud {
             </svg>
         `;
 
-        const removeMessage = async () => {
-            countdown.classList.add(
-                'huntersHornMessageView__countdown--complete'
-            );
-            messageDom.classList.remove('huntersHornView__message--active');
-
-            if (hasPreviousMessage) {
-                await new Promise(r => setTimeout(r, 300));
-                messageDom.innerHTML = previousMessage;
-                messageDom.classList.add('huntersHornView__message--active');
-            }
-        };
-
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        countdown.addEventListener('click', removeMessage);
         messageView.appendChild(countdown);
 
-        // Allow previous message to animate out before replacing
-        if (hasPreviousMessage) {
-            messageDom.classList.remove('huntersHornView__message--active');
-            await new Promise(r => setTimeout(r, 300));
-        }
+        // Obscure (not modify) any persistent game message while ours is up; it's revealed again afterwards.
+        const gameMessageDom = this.getMessageDOM();
+        gameMessageDom?.classList.add(GAME_MESSAGE_OBSCURED_CLASS);
+
+        // Wait for the timer to run out, the user to dismiss it, or the game to show a timed message
+        const dismissed = new Promise<DisplayResult>((resolve) => {
+            const finish = (result: DisplayResult) => {
+                clearTimeout(timeout);
+                observer?.disconnect();
+                resolve(result);
+            };
+            const timeout = setTimeout(() => finish('done'), duration);
+            countdown.addEventListener('click', (e) => {
+                e.preventDefault();
+                finish('done');
+            }, {once: true});
+
+            let observer: MutationObserver | undefined;
+            if (gameMessageDom) {
+                observer = new MutationObserver(() => {
+                    if (this.hasTimedGameMessage()) {
+                        finish('interrupted');
+                    }
+                });
+                observer.observe(gameMessageDom, {attributes: true, attributeFilter: ['class'], childList: true, subtree: true});
+            }
+        });
 
         messageDom.replaceChildren(messageView);
-        messageDom.classList.add('huntersHornView__message--active');
+        // Force a reflow so the 'active' transition animates in when the element was just created
+        void messageDom.offsetWidth;
+        messageDom.classList.add(MESSAGE_ACTIVE_CLASS);
 
-        await new Promise(r => setTimeout(r, duration));
-        await removeMessage();
+        const result = await dismissed;
+
+        countdown.classList.add('huntersHornMessageView__countdown--complete');
+        messageDom.classList.remove(MESSAGE_ACTIVE_CLASS);
+        // Reveal the game message right away if it needs the spot, otherwise only once no more of ours
+        // are waiting, to avoid flicker between them
+        if (result === 'interrupted' || this.messageQueue.length === 0) {
+            gameMessageDom?.classList.remove(GAME_MESSAGE_OBSCURED_CLASS);
+        }
+
+        // Allow ours to animate out before the next one (or the game's) takes the spot
+        await new Promise(r => setTimeout(r, TRANSITION_MS));
+        if (!messageDom.classList.contains(MESSAGE_ACTIVE_CLASS)) {
+            messageDom.replaceChildren();
+        }
+
+        return result;
+    }
+
+    /**
+     * Get the MHCT message element, creating it alongside the game's message element if needed.
+     * It's re-created whenever the game re-renders the HUD.
+     */
+    private static getOrCreateMhctMessageDOM() {
+        const container = this.getHornContainer()?.querySelector<HTMLElement>('.huntersHornView__messageContainer');
+        if (!container) {
+            return null;
+        }
+
+        let messageDom = container.querySelector<HTMLElement>(`.${MHCT_MESSAGE_CLASS}`);
+        if (!messageDom) {
+            messageDom = document.createElement('div');
+            // Reuse the game's class to get identical positioning and transitions
+            messageDom.classList.add('huntersHornView__message', MHCT_MESSAGE_CLASS);
+            container.appendChild(messageDom);
+        }
+
+        return messageDom;
     }
 
     /**
@@ -166,7 +286,8 @@ export class HornHud {
     }
 
     private static getMessageDOM() {
-        return this.getHornContainer()?.querySelector<HTMLElement>('.huntersHornView__message') ?? null;
+        // The game's own message element (excludes the one MHCT adds)
+        return this.getHornContainer()?.querySelector<HTMLElement>(`.huntersHornView__message:not(.${MHCT_MESSAGE_CLASS})`) ?? null;
     }
 
     /**
@@ -209,6 +330,6 @@ export class HornHud {
             return false;
         }
 
-        return messageDOM.classList.contains('huntersHornView__message--active');
+        return messageDOM.classList.contains(MESSAGE_ACTIVE_CLASS);
     }
 }

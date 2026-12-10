@@ -94,3 +94,9 @@
   background: gold;
   border: 1px solid darkgoldenrod;
 }
+
+/* Game horn message temporarily covered by an MHCT horn message. Opacity (not display) keeps its countdown animation in sync. */
+.huntersHornView__message.mhct-hornMessage--obscured {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
