@@ -15,7 +15,6 @@ export class IceFortressStager implements IStager {
         }
 
         if (quest.shield.is_broken) {
-            // Not adding stages of of right now b/c transition rejection
             message.stage = 'Shield Down';
         } else {
             message.stage = 'Shield Up';

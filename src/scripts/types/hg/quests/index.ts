@@ -37,6 +37,7 @@ import { questTableOfContentsSchema } from './tableOfContents';
 import { questPollutionOutbreakSchema } from './toxicSpill';
 import { questRiftValourSchema } from './valourRift';
 import { questRiftWhiskerWoodsSchema } from './whiskerWoodsRift';
+import { questWinterSkyRaidSchema } from './winterSkyRaid';
 import { questAncientCitySchema } from './zokor';
 
 export const questsSchema = z.object({
@@ -78,6 +79,7 @@ export const questsSchema = z.object({
     QuestSuperBrieFactory: questSuperBrieFactorySchema.optional(),
     QuestTableOfContents: questTableOfContentsSchema.optional(),
     QuestTrainStation: questTrainStationSchema.optional(),
+    QuestWinterSkyRaid: questWinterSkyRaidSchema.optional(),
 });
 
 export type Quests = z.infer<typeof questsSchema>;
@@ -118,4 +120,5 @@ export * from './tableOfContents';
 export * from './toxicSpill';
 export * from './valourRift';
 export * from './whiskerWoodsRift';
+export * from './winterSkyRaid';
 export * from './zokor';
