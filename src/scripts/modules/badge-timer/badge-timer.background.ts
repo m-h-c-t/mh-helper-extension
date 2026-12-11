@@ -11,6 +11,9 @@ export const badgeTimerExtensionMessenger = defineExtensionMessaging<BadgeTimerP
 const BADGE_UPDATE_INTERVAL_MS = 500;
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_THRESHOLD_FOR_ROUNDING = 30;
+const MIN_ALERT_DELAY_SECONDS = -3;
+const MAX_ALERT_DELAY_SECONDS = 15;
+const DEFAULT_ALERT_DELAY_SECONDS = 1;
 
 const BADGE_COLORS = {
     DEFAULT: '#222',
@@ -157,11 +160,34 @@ export class BadgeTimerBackground {
             return -1;
         }
 
-        const nextTurnTimestamp = this.turnState.updatedAt + (this.turnState.nextActiveTurnSeconds * 1000);
-        const timeRemaining = nextTurnTimestamp - Date.now();
-        const secondsRemaining = Math.ceil(timeRemaining / 1000);
+        const secondsRemaining = Math.ceil(this.getMillisecondsUntilHornReady() / 1000);
 
         return Math.max(0, secondsRemaining);
+    }
+
+    /**
+     * Milliseconds until the horn is ready. Zero or negative once the horn is ready.
+     */
+    private getMillisecondsUntilHornReady(): number {
+        if (!this.turnState?.success) {
+            return Number.POSITIVE_INFINITY;
+        }
+
+        const nextTurnTimestamp = this.turnState.updatedAt + (this.turnState.nextActiveTurnSeconds * 1000);
+        return nextTurnTimestamp - Date.now();
+    }
+
+    /**
+     * Get the configured alert delay in seconds, clamped to the supported range.
+     * Values from the options page may be stored as strings, so coerce to a number.
+     */
+    private getAlertDelaySeconds(): number {
+        const delay = Number(this.settings['notification-alert-delay']);
+        if (!Number.isFinite(delay)) {
+            return DEFAULT_ALERT_DELAY_SECONDS;
+        }
+
+        return Math.min(MAX_ALERT_DELAY_SECONDS, Math.max(MIN_ALERT_DELAY_SECONDS, delay));
     }
 
     /**
@@ -172,26 +198,38 @@ export class BadgeTimerBackground {
             return;
         }
 
-        const currentTimeLeft = this.calculateTimeRemaining();
+        const msUntilHornReady = this.getMillisecondsUntilHornReady();
+        const msUntilAlert = msUntilHornReady + (this.getAlertDelaySeconds() * 1000);
 
-        // Only trigger horn ready notifications when time left is exactly zero.
-        // If currentTimeLeft is -1 (e.g., logged out), notifications will not trigger.
-        if (currentTimeLeft === 0) {
-            if (!this.hasNotifiedHornReady) {
-                this.hasNotifiedHornReady = true;
-
-                const tabId = await this.getTabIdToNotify();
-                if (tabId === -1) {
-                    this.logger.warn('No MouseHunt tab found to notify for horn ready.');
-                    return;
-                }
-
-                await this.triggerHornReadyNotifications(tabId);
-            }
+        if (msUntilHornReady > 0) {
+            await this.updateTimerBadge(this.calculateTimeRemaining());
         } else {
-            this.hasNotifiedHornReady = false;
-            await this.updateTimerBadge(currentTimeLeft);
+            await this.setBadgeState({
+                text: BADGE_TEXT.HORN_READY,
+                color: BADGE_COLORS.HORN_READY
+            });
         }
+
+        // Alert once the (possibly delayed or early) alert time is reached.
+        // If the user sounds the horn during the delay, the turn state resets and no alert fires.
+        if (msUntilAlert > 0) {
+            this.hasNotifiedHornReady = false;
+            return;
+        }
+
+        if (this.hasNotifiedHornReady) {
+            return;
+        }
+
+        this.hasNotifiedHornReady = true;
+
+        const tabId = await this.getTabIdToNotify();
+        if (tabId === -1) {
+            this.logger.warn('No MouseHunt tab found to notify for horn ready.');
+            return;
+        }
+
+        await this.triggerHornReadyNotifications(tabId);
     }
 
     /**
@@ -229,16 +267,10 @@ export class BadgeTimerBackground {
     }
 
     /**
-     * Trigger all horn-ready notifications (badge, sound, desktop notification, alerts).
+     * Trigger all horn-ready notifications (sound, desktop notification, alerts).
      * @param tabId - The MouseHunt tab ID
      */
     private async triggerHornReadyNotifications(tabId: number): Promise<void> {
-        // Update badge to show horn is ready
-        await this.setBadgeState({
-            text: BADGE_TEXT.HORN_READY,
-            color: BADGE_COLORS.HORN_READY
-        });
-
         // Trigger all notification types based on user settings
         await this.playHornReadySound(tabId);
         await this.showDesktopNotification();
