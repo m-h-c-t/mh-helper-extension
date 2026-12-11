@@ -75,14 +75,14 @@ jobs:
       run: npm run build:firefox
 
     - name: Upload Chrome artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: dist-chrome.zip
         path: dist/chrome/*
         if-no-files-found: error
 
     - name: Upload Firefox artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: dist-firefox.xpi
         path: dist/firefox/*
