@@ -29,6 +29,7 @@ export interface UserSettings {
     'notification-custom-url': string;
     'notification-desktop': boolean;
     'notification-alert-type': 'none' | 'intrusive' | 'background';
+    'notification-alert-delay': number;
     'notification-message-display': 'hud' | 'toast' | 'banner';
     'notification-success-messages': boolean;
     'notification-error-messages': boolean;
@@ -53,6 +54,7 @@ export class SettingsService {
         'notification-custom-url': '',
         'notification-desktop': false,
         'notification-alert-type': 'none',
+        'notification-alert-delay': 1,
         'notification-message-display': 'hud',
         'notification-success-messages': true,
         'notification-error-messages': true,

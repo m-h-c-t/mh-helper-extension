@@ -2,10 +2,14 @@ import type { LoggerService } from '@scripts/services/logging';
 import type { SettingsService, UserSettings } from '@scripts/services/settings/settings.service';
 
 import { BadgeTimerBackground } from '@scripts/modules/badge-timer/badge-timer.background';
+import { Subject } from 'rxjs';
 import { mock } from 'vitest-mock-extended';
 
+const handlers = vi.hoisted(() => new Map<string, (message: unknown) => unknown>());
 const messenger = vi.hoisted(() => ({
-    onMessage: vi.fn(),
+    onMessage: vi.fn((type: string, handler: (message: unknown) => unknown) => {
+        handlers.set(type, handler);
+    }),
     sendMessage: vi.fn(),
 }));
 
@@ -13,8 +17,10 @@ vi.mock('@webext-core/messaging', () => ({
     defineExtensionMessaging: () => messenger,
 }));
 
+const TAB_ID = 42;
+const NOW = 1_000_000;
+
 describe('BadgeTimerBackground horn-ready alert', () => {
-    const TAB_ID = 42;
     let tabsUpdate: ReturnType<typeof vi.fn>;
     let confirmSpy: ReturnType<typeof vi.fn>;
 
@@ -62,5 +68,123 @@ describe('BadgeTimerBackground horn-ready alert', () => {
 
         expect(tabsUpdate).not.toHaveBeenCalled();
         expect(messenger.sendMessage).not.toHaveBeenCalled();
+    });
+});
+
+describe('BadgeTimerBackground horn alert delay', () => {
+    let settings: Partial<UserSettings>;
+
+    beforeEach(() => {
+        vi.useFakeTimers({now: NOW});
+        handlers.clear();
+        messenger.sendMessage.mockReset();
+
+        settings = {
+            'enhancement-icon-timer': true,
+            'notification-sound': true,
+            'notification-volume': 100,
+            'notification-custom': false,
+            'notification-desktop': false,
+            'notification-alert-type': 'none',
+            'notification-alert-delay': 2,
+        };
+
+        vi.stubGlobal('chrome', {
+            action: {
+                setBadgeText: vi.fn(),
+                setBadgeBackgroundColor: vi.fn(),
+            },
+            runtime: {
+                getURL: (path: string) => `chrome-extension://id/${path}`,
+            },
+            tabs: {
+                query: vi.fn().mockResolvedValue([{id: TAB_ID}]),
+                update: vi.fn(),
+            },
+            notifications: {
+                create: vi.fn(),
+            },
+        });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    async function createBackground(hornReadyInSeconds: number) {
+        const logger = {warn: vi.fn(), debug: vi.fn()} as unknown as LoggerService;
+        const settingsService = {
+            getAll: () => Promise.resolve(settings as UserSettings),
+            updates$: new Subject(),
+        } as unknown as SettingsService;
+
+        const background = new BadgeTimerBackground(logger, settingsService);
+        await background.init();
+
+        handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: hornReadyInSeconds, updatedAt: NOW},
+            sender: {tab: {id: TAB_ID}},
+        });
+
+        return background;
+    }
+
+    const soundCalls = () => messenger.sendMessage.mock.calls.filter(([type]) => type === 'playSound');
+
+    it.each([
+        {delay: 2, alertAt: 12},
+        {delay: 0, alertAt: 10},
+        {delay: -3, alertAt: 7},
+        {delay: 15, alertAt: 25},
+    ])('alerts $delay seconds relative to horn ready', async ({delay, alertAt}) => {
+        settings['notification-alert-delay'] = delay;
+        await createBackground(10);
+
+        await vi.advanceTimersByTimeAsync((alertAt * 1000) - 500);
+        expect(soundCalls()).toHaveLength(0);
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(soundCalls()).toHaveLength(1);
+
+        // Only alerts once
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(soundCalls()).toHaveLength(1);
+    });
+
+    it('does not alert if horn is sounded during the delay', async () => {
+        settings['notification-alert-delay'] = 5;
+        await createBackground(10);
+
+        await vi.advanceTimersByTimeAsync(12_000);
+        expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({text: '🎺'});
+
+        // User sounds the horn; a new turn state arrives
+        handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: 900, updatedAt: Date.now()},
+            sender: {tab: {id: TAB_ID}},
+        });
+
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(soundCalls()).toHaveLength(0);
+    });
+
+    it('accepts a delay stored as a string', async () => {
+        settings['notification-alert-delay'] = '4' as unknown as number;
+        await createBackground(10);
+
+        await vi.advanceTimersByTimeAsync(13_500);
+        expect(soundCalls()).toHaveLength(0);
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(soundCalls()).toHaveLength(1);
+    });
+
+    it('clamps out-of-range delays', async () => {
+        settings['notification-alert-delay'] = 100;
+        await createBackground(10);
+
+        await vi.advanceTimersByTimeAsync(25_500);
+        expect(soundCalls()).toHaveLength(1);
     });
 });

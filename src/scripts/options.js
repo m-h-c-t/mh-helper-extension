@@ -48,7 +48,9 @@ function onUserSettingsReceived(settings) {
     const onValueChange = (ev) => {
         const input = ev.target;
         const name = input.dataset.settingName || '';
-        currentSettings[name] = input.value;
+        currentSettings[name] = (input.type === 'range' || input.type === 'number')
+            ? input.valueAsNumber
+            : input.value;
     };
     qsa$('[data-setting-type="value"]').forEach(function (elem) {
         elem.value = settings[elem.dataset.settingName];

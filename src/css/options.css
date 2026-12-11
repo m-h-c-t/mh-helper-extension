@@ -1,3 +1,11 @@
 .hidden {
     display: none !important;
 }
+
+/* Fixed-width range readout so the slider doesn't shift as the digit count changes (e.g. 9 -> 10, 0 -> -1) */
+.range-value {
+    display: inline-block;
+    min-width: 2.5ch;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
