@@ -51,6 +51,8 @@ function onUserSettingsReceived(settings) {
         currentSettings[name] = (input.type === 'range' || input.type === 'number')
             ? input.valueAsNumber
             : input.value;
+
+        synchronizeDOM();
     };
     qsa$('[data-setting-type="value"]').forEach(function (elem) {
         elem.value = settings[elem.dataset.settingName];
@@ -61,10 +63,15 @@ function onUserSettingsReceived(settings) {
 }
 
 function synchronizeDOM() {
+    // Show dependent rows only while their controlling setting is on:
+    // a checked checkbox, or a select with any value other than 'none'.
     qsa$('[data-hidden-until]').forEach((elem) => {
         const name = elem.dataset.hiddenUntil;
-        const checkbox = document.querySelector(`input[data-setting-name="${name}"]`);
-        if (checkbox.checked) {
+        const control = document.querySelector(`input[data-setting-name="${name}"], select[data-setting-name="${name}"]`);
+        const isOn = control instanceof HTMLSelectElement
+            ? control.value !== 'none'
+            : control.checked;
+        if (isOn) {
             elem.classList.remove('hidden');
         } else {
             elem.classList.add('hidden');

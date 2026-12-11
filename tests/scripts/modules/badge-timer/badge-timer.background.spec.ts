@@ -85,7 +85,7 @@ describe('BadgeTimerBackground horn alert delay', () => {
             'notification-volume': 100,
             'notification-custom': false,
             'notification-desktop': false,
-            'notification-alert-type': 'none',
+            'notification-alert-type': 'background',
             'notification-alert-delay': 2,
         };
 
@@ -202,6 +202,18 @@ describe('BadgeTimerBackground horn alert delay', () => {
         });
         await vi.advanceTimersByTimeAsync(15_500);
         expect(soundCalls()).toHaveLength(2);
+    });
+
+    it('ignores the delay when the webpage alert is off', async () => {
+        settings['notification-alert-type'] = 'none';
+        settings['notification-alert-delay'] = 5;
+        await createBackground(10);
+
+        await vi.advanceTimersByTimeAsync(9500);
+        expect(soundCalls()).toHaveLength(0);
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(soundCalls()).toHaveLength(1);
     });
 
     it('accepts a delay stored as a string', async () => {

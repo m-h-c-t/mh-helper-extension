@@ -209,9 +209,14 @@ export class BadgeTimerBackground {
 
     /**
      * Get the configured alert delay in seconds, clamped to the supported range.
+     * The delay only applies when a webpage alert is enabled; otherwise notifications fire when the horn is ready.
      * Values from the options page may be stored as strings, so coerce to a number.
      */
     private getAlertDelaySeconds(): number {
+        if (this.settings['notification-alert-type'] === 'none') {
+            return 0;
+        }
+
         const delay = Number(this.settings['notification-alert-delay']);
         if (!Number.isFinite(delay)) {
             return DEFAULT_ALERT_DELAY_SECONDS;
