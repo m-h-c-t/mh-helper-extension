@@ -45,6 +45,11 @@ export class BadgeTimerBackground {
     private hasNotifiedHornReady = false;
     private lastExtensionMessage: ExtensionMessage | null = null;
     private turnState: TurnState | null = null;
+    /**
+     * Timestamp (ms) at which the horn becomes ready for the current turn.
+     * Preserved across ready-state updates so a fresh `updatedAt` does not move it.
+     */
+    private hornReadyAt: number | null = null;
 
     constructor(
         private readonly logger: LoggerService,
@@ -91,11 +96,37 @@ export class BadgeTimerBackground {
 
     private handleLoggedOut(): void {
         this.turnState = null;
+        this.hornReadyAt = null;
+        this.hasNotifiedHornReady = false;
     }
 
     private handleTurnStateMessage(message: ({data: TurnState} & ExtensionMessage)): void {
-        this.turnState = message.data;
+        const turnState = message.data;
+        this.turnState = turnState;
         this.lastExtensionMessage = message;
+
+        if (!turnState.success) {
+            return;
+        }
+
+        const reportedReadyAt = turnState.updatedAt + (turnState.nextActiveTurnSeconds * 1000);
+        const previousReadyAt = this.hornReadyAt;
+
+        if (turnState.nextActiveTurnSeconds > 0) {
+            // Still cooling down. Rearm only when this starts a new cooldown,
+            // not when it refreshes the one already being counted down.
+            const isNewCooldown = previousReadyAt === null || previousReadyAt <= turnState.updatedAt;
+            if (isNewCooldown) {
+                this.hasNotifiedHornReady = false;
+            }
+            this.hornReadyAt = reportedReadyAt;
+        } else {
+            // Horn is ready. Keep the earliest known readiness time for this turn so
+            // repeated ready-state updates neither postpone nor repeat the alert.
+            this.hornReadyAt = previousReadyAt === null
+                ? reportedReadyAt
+                : Math.min(previousReadyAt, reportedReadyAt);
+        }
     }
 
     /**
@@ -152,7 +183,7 @@ export class BadgeTimerBackground {
 
     /**
      * Calculate the current time remaining based on turn state.
-     * Uses {@link turnState.nextActiveTurnSeconds} (in seconds) and {@link turnState.updatedAt} (in milliseconds).
+     * Uses {@link hornReadyAt}, derived from the turn state messages.
      * @returns Seconds remaining until horn is ready or -1 if unavailable
      */
     private calculateTimeRemaining(): number {
@@ -169,12 +200,11 @@ export class BadgeTimerBackground {
      * Milliseconds until the horn is ready. Zero or negative once the horn is ready.
      */
     private getMillisecondsUntilHornReady(): number {
-        if (!this.turnState?.success) {
+        if (!this.turnState?.success || this.hornReadyAt === null) {
             return Number.POSITIVE_INFINITY;
         }
 
-        const nextTurnTimestamp = this.turnState.updatedAt + (this.turnState.nextActiveTurnSeconds * 1000);
-        return nextTurnTimestamp - Date.now();
+        return this.hornReadyAt - Date.now();
     }
 
     /**
@@ -211,13 +241,9 @@ export class BadgeTimerBackground {
         }
 
         // Alert once the (possibly delayed or early) alert time is reached.
-        // If the user sounds the horn during the delay, the turn state resets and no alert fires.
-        if (msUntilAlert > 0) {
-            this.hasNotifiedHornReady = false;
-            return;
-        }
-
-        if (this.hasNotifiedHornReady) {
+        // If the user sounds the horn during the delay, a new cooldown starts and no alert fires.
+        // Notifications are rearmed in handleTurnStateMessage when a new cooldown starts.
+        if (msUntilAlert > 0 || this.hasNotifiedHornReady) {
             return;
         }
 

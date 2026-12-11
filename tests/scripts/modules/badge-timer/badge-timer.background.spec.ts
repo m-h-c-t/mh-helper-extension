@@ -169,6 +169,41 @@ describe('BadgeTimerBackground horn alert delay', () => {
         expect(soundCalls()).toHaveLength(0);
     });
 
+    it('repeated ready-state messages neither postpone nor repeat the alert', async () => {
+        settings['notification-alert-delay'] = 5;
+        await createBackground(10);
+        const sendReadyState = () => handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: 0, updatedAt: Date.now()},
+            sender: {tab: {id: TAB_ID}},
+        });
+
+        // Horn ready at 10s; ready-state responses arrive during the alert delay
+        await vi.advanceTimersByTimeAsync(11_000);
+        sendReadyState();
+        await vi.advanceTimersByTimeAsync(2000);
+        sendReadyState();
+        expect(soundCalls()).toHaveLength(0);
+
+        // Alert still fires at 15s (10s + 5s delay)
+        await vi.advanceTimersByTimeAsync(2500);
+        expect(soundCalls()).toHaveLength(1);
+
+        // More ready-state responses for the same unsounded horn do not alert again
+        sendReadyState();
+        await vi.advanceTimersByTimeAsync(10_000);
+        sendReadyState();
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(soundCalls()).toHaveLength(1);
+
+        // A new cooldown rearms the alert
+        handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: 10, updatedAt: Date.now()},
+            sender: {tab: {id: TAB_ID}},
+        });
+        await vi.advanceTimersByTimeAsync(15_500);
+        expect(soundCalls()).toHaveLength(2);
+    });
+
     it('accepts a delay stored as a string', async () => {
         settings['notification-alert-delay'] = '4' as unknown as number;
         await createBackground(10);
