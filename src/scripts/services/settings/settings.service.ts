@@ -1,3 +1,4 @@
+import type { HornPromptStyle } from '@scripts/modules/badge-timer/badge-timer.types';
 import type { Observable } from 'rxjs';
 
 import { filter, mergeMap } from 'rxjs';
@@ -29,6 +30,7 @@ export interface UserSettings {
     'notification-custom-url': string;
     'notification-desktop': boolean;
     'notification-alert-type': 'none' | 'intrusive' | 'background';
+    'notification-alert-style': HornPromptStyle;
     'notification-alert-delay': number;
     'notification-message-display': 'hud' | 'toast' | 'banner';
     'notification-success-messages': boolean;
@@ -54,6 +56,7 @@ export class SettingsService {
         'notification-custom-url': '',
         'notification-desktop': false,
         'notification-alert-type': 'none',
+        'notification-alert-style': 'modern',
         'notification-alert-delay': 1,
         'notification-message-display': 'hud',
         'notification-success-messages': true,

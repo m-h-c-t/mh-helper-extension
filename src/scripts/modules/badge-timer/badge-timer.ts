@@ -4,7 +4,7 @@ import type { HgResponse, User } from '@scripts/types/hg';
 import { HornHud } from '@scripts/util/hornHud';
 import { defineWindowMessaging } from '@webext-core/messaging/page';
 
-import type { BadgeTimerProtocolMap, TurnState } from './badge-timer.types';
+import type { BadgeTimerProtocolMap, HornPromptStyle, TurnState } from './badge-timer.types';
 
 import { HornPrompt } from './horn-prompt';
 
@@ -41,8 +41,8 @@ export class BadgeTimer {
         badgeTimerWindowMessenger.onMessage('soundHorn', () => {
             return this.soundHorn();
         });
-        badgeTimerWindowMessenger.onMessage('confirmHorn', () => {
-            return this.confirmHorn();
+        badgeTimerWindowMessenger.onMessage('confirmHorn', (message) => {
+            return this.confirmHorn(message.data);
         });
 
         try {
@@ -107,7 +107,7 @@ export class BadgeTimer {
         await HornHud.soundHorn();
     }
 
-    private confirmHorn() {
-        this.hornPrompt.show();
+    private confirmHorn(style: HornPromptStyle) {
+        this.hornPrompt.show(style);
     }
 };

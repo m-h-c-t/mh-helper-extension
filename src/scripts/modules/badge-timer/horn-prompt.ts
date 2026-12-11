@@ -1,4 +1,11 @@
+import type { HornPromptStyle } from './badge-timer.types';
+
 export const HORN_PROMPT_HOST_ID = 'mhct-horn-prompt';
+
+const TEXT: Record<HornPromptStyle, {title: string, sound: string, dismiss: string}> = {
+    modern: {title: 'Horn is ready!', sound: 'Sound horn', dismiss: 'Dismiss'},
+    classic: {title: 'MouseHunt Horn is Ready! Sound it now?', sound: 'OK', dismiss: 'Cancel'},
+};
 
 const STYLES = `
 dialog {
@@ -47,7 +54,72 @@ button:focus-visible {
     outline: 3px solid #3b82f6;
     outline-offset: 2px;
 }
+.mhct-horn-prompt__origin {
+    display: none;
+}
+
+/* Classic: look like the browser's own confirm() box */
+dialog[data-style="classic"] {
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    border: 1px solid #3c3c3c;
+    border-radius: 12px;
+    background: #202124;
+    color: #e8eaed;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+dialog[data-style="classic"]::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+dialog[data-style="classic"] .mhct-horn-prompt__content {
+    padding: 20px 24px 16px;
+    text-align: left;
+}
+dialog[data-style="classic"] .mhct-horn-prompt__origin {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 500;
+}
+dialog[data-style="classic"] .mhct-horn-prompt__origin svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+dialog[data-style="classic"] .mhct-horn-prompt__title {
+    margin: 0 0 20px;
+    font-size: 14px;
+    font-weight: normal;
+}
+dialog[data-style="classic"] .mhct-horn-prompt__buttons {
+    justify-content: flex-end;
+    gap: 8px;
+}
+dialog[data-style="classic"] button {
+    min-width: 64px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-family: inherit;
+}
+dialog[data-style="classic"] button[data-action="sound"] {
+    border: 1px solid #c6a8ff;
+    background: #c6a8ff;
+    color: #202124;
+    font-weight: 500;
+}
+dialog[data-style="classic"] button[data-action="dismiss"] {
+    border: 1px solid #c6a8ff;
+    background: transparent;
+    color: #e8eaed;
+}
 `;
+
+const GLOBE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>
+</svg>`;
 
 /**
  * Modal "Horn is ready!" prompt drawn over the MouseHunt page.
@@ -58,6 +130,8 @@ export class HornPrompt {
     private host: HTMLElement | null = null;
     private dialog: HTMLDialogElement | null = null;
     private soundButton: HTMLButtonElement | null = null;
+    private dismissButton: HTMLButtonElement | null = null;
+    private title: HTMLElement | null = null;
 
     constructor(private readonly onSound: () => Promise<void>) {}
 
@@ -65,8 +139,9 @@ export class HornPrompt {
         return this.dialog?.open === true;
     }
 
-    show(): void {
+    show(style: HornPromptStyle = 'modern'): void {
         this.ensureDom();
+        this.applyStyle(style);
         if (!this.host!.isConnected) {
             document.body.append(this.host!);
         }
@@ -81,6 +156,14 @@ export class HornPrompt {
         if (this.dialog?.open) {
             this.dialog.close();
         }
+    }
+
+    private applyStyle(style: HornPromptStyle): void {
+        const text = TEXT[style];
+        this.dialog!.dataset.style = style;
+        this.title!.textContent = text.title;
+        this.soundButton!.textContent = text.sound;
+        this.dismissButton!.textContent = text.dismiss;
     }
 
     private sound(): void {
@@ -104,6 +187,7 @@ export class HornPrompt {
         dialog.setAttribute('aria-labelledby', 'mhct-horn-prompt-title');
         dialog.innerHTML = `
             <div class="mhct-horn-prompt__content">
+                <p class="mhct-horn-prompt__origin">${GLOBE_ICON}<span>${location.hostname}</span></p>
                 <p class="mhct-horn-prompt__title" id="mhct-horn-prompt-title">Horn is ready!</p>
                 <div class="mhct-horn-prompt__buttons">
                     <button type="button" data-action="sound" autofocus>Sound horn</button>
@@ -149,6 +233,8 @@ export class HornPrompt {
         this.host = host;
         this.dialog = dialog;
         this.soundButton = soundButton;
+        this.dismissButton = dismissButton;
+        this.title = dialog.querySelector<HTMLElement>('#mhct-horn-prompt-title');
     }
 
     /**

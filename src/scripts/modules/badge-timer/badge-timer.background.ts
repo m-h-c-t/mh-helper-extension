@@ -3,7 +3,7 @@ import type { SettingsService, SettingsUpdate, UserSettings } from '@scripts/ser
 
 import { defineExtensionMessaging, type ExtensionMessage } from '@webext-core/messaging';
 
-import type { BadgeTimerProtocolMap, TurnState } from './badge-timer.types';
+import type { BadgeTimerProtocolMap, HornPromptStyle, TurnState } from './badge-timer.types';
 
 export const badgeTimerExtensionMessenger = defineExtensionMessaging<BadgeTimerProtocolMap>();
 
@@ -383,7 +383,7 @@ export class BadgeTimerBackground {
      * @param tabId - The MouseHunt tab ID
      */
     private async showBackgroundAlert(tabId: number): Promise<void> {
-        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', undefined, tabId);
+        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', this.getPromptStyle(), tabId);
     }
 
     /**
@@ -392,7 +392,11 @@ export class BadgeTimerBackground {
      */
     private async showIntrusiveAlert(tabId: number): Promise<void> {
         await chrome.tabs.update(tabId, {active: true});
-        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', undefined, tabId);
+        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', this.getPromptStyle(), tabId);
+    }
+
+    private getPromptStyle(): HornPromptStyle {
+        return this.settings['notification-alert-style'] === 'classic' ? 'classic' : 'modern';
     }
 
     private async getTabIdToNotify(): Promise<number> {

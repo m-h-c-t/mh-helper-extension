@@ -33,6 +33,29 @@ describe('HornPrompt', () => {
         expect(prompt.isOpen).toBe(true);
     });
 
+    it('classic style shows browser-like text and keeps the same behaviour', () => {
+        prompt.show('classic');
+
+        expect(getDialog().dataset.style).toBe('classic');
+        expect(getDialog().textContent).toContain('MouseHunt Horn is Ready! Sound it now?');
+        expect(getButton('sound').textContent).toBe('OK');
+        expect(getButton('dismiss').textContent).toBe('Cancel');
+        expect(getShadowRoot().activeElement).toBe(getButton('sound'));
+
+        getButton('sound').click();
+        expect(getDialog().open).toBe(false);
+        expect(onSound).toHaveBeenCalledTimes(1);
+    });
+
+    it('switches back to the default style on the next show', () => {
+        prompt.show('classic');
+        prompt.close();
+        prompt.show();
+
+        expect(getDialog().dataset.style).toBe('modern');
+        expect(getButton('sound').textContent).toBe('Sound horn');
+    });
+
     it('focuses Sound horn on show', () => {
         prompt.show();
 

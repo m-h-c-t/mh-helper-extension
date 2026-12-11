@@ -24,13 +24,16 @@ describe('BadgeTimerBackground horn-ready alert', () => {
     let tabsUpdate: ReturnType<typeof vi.fn>;
     let confirmSpy: ReturnType<typeof vi.fn>;
 
-    async function showAlert(type: UserSettings['notification-alert-type']) {
+    async function showAlert(
+        type: UserSettings['notification-alert-type'],
+        style: UserSettings['notification-alert-style'] = 'modern'
+    ) {
         // Reach the private alert routing directly; the full horn-ready timer flow is not under test here
         const bg = new BadgeTimerBackground(mock<LoggerService>(), mock<SettingsService>()) as unknown as {
             settings: UserSettings;
             showHornReadyAlert(tabId: number): Promise<void>;
         };
-        bg.settings = {'notification-alert-type': type} as UserSettings;
+        bg.settings = {'notification-alert-type': type, 'notification-alert-style': style} as UserSettings;
         await bg.showHornReadyAlert(TAB_ID);
     }
 
@@ -49,7 +52,7 @@ describe('BadgeTimerBackground horn-ready alert', () => {
     it('background: sends confirmHorn without activating the tab', async () => {
         await showAlert('background');
 
-        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', undefined, TAB_ID);
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', 'modern', TAB_ID);
         expect(tabsUpdate).not.toHaveBeenCalled();
         expect(confirmSpy).not.toHaveBeenCalled();
     });
@@ -58,9 +61,15 @@ describe('BadgeTimerBackground horn-ready alert', () => {
         await showAlert('intrusive');
 
         expect(tabsUpdate).toHaveBeenCalledWith(TAB_ID, {active: true});
-        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', undefined, TAB_ID);
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', 'modern', TAB_ID);
         expect(tabsUpdate.mock.invocationCallOrder[0])
             .toBeLessThan(messenger.sendMessage.mock.invocationCallOrder[0]);
+    });
+
+    it.each(['background', 'intrusive'] as const)('%s: passes the classic prompt style through', async (type) => {
+        await showAlert(type, 'classic');
+
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', 'classic', TAB_ID);
     });
 
     it('none: does nothing', async () => {

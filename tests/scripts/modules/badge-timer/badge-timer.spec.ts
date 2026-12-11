@@ -23,9 +23,9 @@ describe('BadgeTimer', () => {
     let responseHandler: ResponseHandler;
     let prompt: HornPrompt;
 
-    function getMessageHandler(name: string): () => unknown {
+    function getMessageHandler(name: string): (message?: {data: unknown}) => unknown {
         const call = messenger.onMessage.mock.calls.find(([type]) => type === name);
-        return call![1] as () => unknown;
+        return call![1] as (message?: {data: unknown}) => unknown;
     }
 
     async function respond(request: {action?: string}, user?: object) {
@@ -51,13 +51,13 @@ describe('BadgeTimer', () => {
         prompt = vi.mocked(HornPrompt).mock.instances[0];
     });
 
-    it('confirmHorn shows the prompt', () => {
+    it.each(['modern', 'classic'] as const)('confirmHorn shows the in-page prompt in %s style', (style) => {
         const confirmSpy = vi.fn(() => true);
         window.confirm = confirmSpy;
 
-        void getMessageHandler('confirmHorn')();
+        void getMessageHandler('confirmHorn')({data: style});
 
-        expect(prompt.show).toHaveBeenCalledTimes(1);
+        expect(prompt.show).toHaveBeenCalledWith(style);
         expect(confirmSpy).not.toHaveBeenCalled();
     });
 
