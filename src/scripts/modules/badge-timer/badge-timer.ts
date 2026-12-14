@@ -1,16 +1,18 @@
-import type { InterceptorService, RequestBody } from '@scripts/services/interceptor.service';
+import type { InterceptorService, RequestBody, RequestEventParams } from '@scripts/services/interceptor.service';
 import type { HgResponse, User } from '@scripts/types/hg';
 
 import { HornHud } from '@scripts/util/hornHud';
 import { defineWindowMessaging } from '@webext-core/messaging/page';
 
-import type { BadgeTimerProtocolMap, HornPromptStyle, TurnState } from './badge-timer.types';
+import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.types';
 
 import { HornPrompt } from './horn-prompt';
 
 export const badgeTimerWindowMessenger = defineWindowMessaging<BadgeTimerProtocolMap>({
     namespace: 'mhct-helper-extension_badgeTimer',
 });
+
+const HORN_REQUEST_PATH = '/managers/ajax/turns/activeturn.php';
 
 export class BadgeTimer {
     // The prompt can outlive readiness (e.g. horn sounded from another tab), so check again before sounding
@@ -23,6 +25,7 @@ export class BadgeTimer {
     constructor(
         private readonly interceptorService: InterceptorService
     ) {
+        this.interceptorService.on('request', event => void this.handleRequest(event));
         this.interceptorService.on('response', ({request, response}) => void this.handleResponse(request, response));
     }
 
@@ -51,6 +54,21 @@ export class BadgeTimer {
             void badgeTimerWindowMessenger.sendMessage('sendTurnState', this.getTurnState(this.getCurrentUser()));
         } catch {
             // ignore errors
+        }
+    }
+
+    /**
+     * Tell the background as soon as the horn is being sounded, so an alert that comes due
+     * before the response (and its new cooldown) arrives is not shown.
+     */
+    async handleRequest({url}: RequestEventParams) {
+        if (url.pathname !== HORN_REQUEST_PATH) {
+            return;
+        }
+
+        const turnState = this.getTurnState(this.getCurrentUser());
+        if (turnState.success) {
+            await badgeTimerWindowMessenger.sendMessage('sendTurnState', {...turnState, hornSounding: true});
         }
     }
 
@@ -107,7 +125,7 @@ export class BadgeTimer {
         await HornHud.soundHorn();
     }
 
-    private confirmHorn(style: HornPromptStyle) {
-        this.hornPrompt.show(style);
+    private confirmHorn(options: HornPromptOptions) {
+        this.hornPrompt.show(options);
     }
 };

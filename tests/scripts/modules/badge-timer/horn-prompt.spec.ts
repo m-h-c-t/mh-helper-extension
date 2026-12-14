@@ -34,7 +34,7 @@ describe('HornPrompt', () => {
     });
 
     it('classic style shows browser-like text and keeps the same behaviour', () => {
-        prompt.show('classic');
+        prompt.show({style: 'classic'});
 
         expect(getDialog().dataset.style).toBe('classic');
         expect(getDialog().textContent).toContain('MouseHunt Horn is Ready! Sound it now?');
@@ -48,7 +48,7 @@ describe('HornPrompt', () => {
     });
 
     it('switches back to the default style on the next show', () => {
-        prompt.show('classic');
+        prompt.show({style: 'classic'});
         prompt.close();
         prompt.show();
 
@@ -108,6 +108,25 @@ describe('HornPrompt', () => {
 
         expect(getDialog().open).toBe(false);
         expect(onSound).not.toHaveBeenCalled();
+    });
+
+    it('click on backdrop keeps the prompt open and Sound horn focused when dismiss-on-click is off', () => {
+        prompt.show({dismissOnClickOutside: false});
+        getButton('dismiss').focus();
+        getDialog().dispatchEvent(new MouseEvent('click', {bubbles: true}));
+
+        expect(getDialog().open).toBe(true);
+        expect(getShadowRoot().activeElement).toBe(getButton('sound'));
+        expect(onSound).not.toHaveBeenCalled();
+    });
+
+    it('dismiss-on-click turns back on for the next show', () => {
+        prompt.show({dismissOnClickOutside: false});
+        prompt.close();
+        prompt.show();
+        getDialog().dispatchEvent(new MouseEvent('click', {bubbles: true}));
+
+        expect(getDialog().open).toBe(false);
     });
 
     it('click on content does not dismiss', () => {

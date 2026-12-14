@@ -3,7 +3,7 @@ import type { SettingsService, SettingsUpdate, UserSettings } from '@scripts/ser
 
 import { defineExtensionMessaging, type ExtensionMessage } from '@webext-core/messaging';
 
-import type { BadgeTimerProtocolMap, HornPromptStyle, TurnState } from './badge-timer.types';
+import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.types';
 
 export const badgeTimerExtensionMessenger = defineExtensionMessaging<BadgeTimerProtocolMap>();
 
@@ -107,6 +107,12 @@ export class BadgeTimerBackground {
 
         if (!turnState.success) {
             return;
+        }
+
+        // The horn for this turn is being sounded: alerting now would only interrupt it.
+        // The response that follows starts a new cooldown, which rearms the alert.
+        if (turnState.hornSounding) {
+            this.hasNotifiedHornReady = true;
         }
 
         const reportedReadyAt = turnState.updatedAt + (turnState.nextActiveTurnSeconds * 1000);
@@ -298,7 +304,7 @@ export class BadgeTimerBackground {
     }
 
     /**
-     * Trigger all horn-ready notifications (sound, desktop notification, alerts).
+     * Trigger all horn-ready notifications (sound, desktop notification, alerts, taskbar flash).
      * @param tabId - The MouseHunt tab ID
      */
     private async triggerHornReadyNotifications(tabId: number): Promise<void> {
@@ -306,6 +312,7 @@ export class BadgeTimerBackground {
         await this.playHornReadySound(tabId);
         await this.showDesktopNotification();
         await this.showHornReadyAlert(tabId);
+        await this.flashTaskbar(tabId);
     }
 
     /**
@@ -379,11 +386,29 @@ export class BadgeTimerBackground {
     }
 
     /**
+     * Flash the MouseHunt window's taskbar entry if enabled, so the horn is noticed
+     * while the browser is in the background. Chrome clears this when the window is focused.
+     * @param tabId - The MouseHunt tab ID
+     */
+    private async flashTaskbar(tabId: number): Promise<void> {
+        if (this.settings['notification-flash-taskbar'] !== true) {
+            return;
+        }
+
+        try {
+            const tab = await chrome.tabs.get(tabId);
+            await chrome.windows.update(tab.windowId, {drawAttention: true});
+        } catch (error) {
+            this.logger.warn('Unable to flash taskbar for horn ready', error);
+        }
+    }
+
+    /**
      * Show the horn-ready prompt in the MouseHunt page without activating its tab.
      * @param tabId - The MouseHunt tab ID
      */
     private async showBackgroundAlert(tabId: number): Promise<void> {
-        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', this.getPromptStyle(), tabId);
+        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', this.getPromptOptions(), tabId);
     }
 
     /**
@@ -392,11 +417,14 @@ export class BadgeTimerBackground {
      */
     private async showIntrusiveAlert(tabId: number): Promise<void> {
         await chrome.tabs.update(tabId, {active: true});
-        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', this.getPromptStyle(), tabId);
+        await badgeTimerExtensionMessenger.sendMessage('confirmHorn', this.getPromptOptions(), tabId);
     }
 
-    private getPromptStyle(): HornPromptStyle {
-        return this.settings['notification-alert-style'] === 'classic' ? 'classic' : 'modern';
+    private getPromptOptions(): HornPromptOptions {
+        return {
+            style: this.settings['notification-alert-style'] === 'classic' ? 'classic' : 'modern',
+            dismissOnClickOutside: this.settings['notification-alert-stay-open'] !== true,
+        };
     }
 
     private async getTabIdToNotify(): Promise<number> {

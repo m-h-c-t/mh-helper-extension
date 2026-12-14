@@ -1,4 +1,4 @@
-import type { HornPromptStyle } from './badge-timer.types';
+import type { HornPromptOptions, HornPromptStyle } from './badge-timer.types';
 
 export const HORN_PROMPT_HOST_ID = 'mhct-horn-prompt';
 
@@ -123,7 +123,9 @@ const GLOBE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 /**
  * Modal "Horn is ready!" prompt drawn over the MouseHunt page.
- * Space/Enter (the Sound horn button has focus) and 'h' sound the horn; Esc and clicking outside the box dismiss.
+ * Space/Enter (the Sound horn button has focus) and 'h' sound the horn; Esc dismisses.
+ * Clicking outside the box dismisses too, unless that is turned off; then the click keeps the Sound horn button
+ * focused so Space/Enter still work afterwards.
  * Rendered inside a Shadow DOM so page styles and prompt styles don't affect each other.
  */
 export class HornPrompt {
@@ -132,6 +134,7 @@ export class HornPrompt {
     private soundButton: HTMLButtonElement | null = null;
     private dismissButton: HTMLButtonElement | null = null;
     private title: HTMLElement | null = null;
+    private dismissOnClickOutside = true;
 
     constructor(private readonly onSound: () => Promise<void>) {}
 
@@ -139,9 +142,10 @@ export class HornPrompt {
         return this.dialog?.open === true;
     }
 
-    show(style: HornPromptStyle = 'modern'): void {
+    show({style = 'modern', dismissOnClickOutside = true}: Partial<HornPromptOptions> = {}): void {
         this.ensureDom();
         this.applyStyle(style);
+        this.dismissOnClickOutside = dismissOnClickOutside;
         if (!this.host!.isConnected) {
             document.body.append(this.host!);
         }
@@ -218,8 +222,15 @@ export class HornPrompt {
 
         // A click whose target is the dialog itself landed on the backdrop: the content wrapper fills the box
         dialog.addEventListener('click', (event) => {
-            if (event.target === dialog) {
+            if (event.target === dialog && this.dismissOnClickOutside) {
                 this.close();
+                return;
+            }
+
+            // Clicks that don't hit a button would otherwise take focus away from Sound horn,
+            // leaving Space/Enter with nothing to press
+            if (!(event.target instanceof HTMLButtonElement)) {
+                soundButton.focus();
             }
         });
 

@@ -19,6 +19,7 @@ vi.mock('@webext-core/messaging', () => ({
 
 const TAB_ID = 42;
 const NOW = 1_000_000;
+const WINDOW_ID = 7;
 
 describe('BadgeTimerBackground horn-ready alert', () => {
     let tabsUpdate: ReturnType<typeof vi.fn>;
@@ -26,14 +27,19 @@ describe('BadgeTimerBackground horn-ready alert', () => {
 
     async function showAlert(
         type: UserSettings['notification-alert-type'],
-        style: UserSettings['notification-alert-style'] = 'modern'
+        style: UserSettings['notification-alert-style'] = 'modern',
+        stayOpen = false
     ) {
         // Reach the private alert routing directly; the full horn-ready timer flow is not under test here
         const bg = new BadgeTimerBackground(mock<LoggerService>(), mock<SettingsService>()) as unknown as {
             settings: UserSettings;
             showHornReadyAlert(tabId: number): Promise<void>;
         };
-        bg.settings = {'notification-alert-type': type, 'notification-alert-style': style} as UserSettings;
+        bg.settings = {
+            'notification-alert-type': type,
+            'notification-alert-style': style,
+            'notification-alert-stay-open': stayOpen,
+        } as UserSettings;
         await bg.showHornReadyAlert(TAB_ID);
     }
 
@@ -52,7 +58,7 @@ describe('BadgeTimerBackground horn-ready alert', () => {
     it('background: sends confirmHorn without activating the tab', async () => {
         await showAlert('background');
 
-        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', 'modern', TAB_ID);
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', {style: 'modern', dismissOnClickOutside: true}, TAB_ID);
         expect(tabsUpdate).not.toHaveBeenCalled();
         expect(confirmSpy).not.toHaveBeenCalled();
     });
@@ -61,15 +67,15 @@ describe('BadgeTimerBackground horn-ready alert', () => {
         await showAlert('intrusive');
 
         expect(tabsUpdate).toHaveBeenCalledWith(TAB_ID, {active: true});
-        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', 'modern', TAB_ID);
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', {style: 'modern', dismissOnClickOutside: true}, TAB_ID);
         expect(tabsUpdate.mock.invocationCallOrder[0])
             .toBeLessThan(messenger.sendMessage.mock.invocationCallOrder[0]);
     });
 
-    it.each(['background', 'intrusive'] as const)('%s: passes the classic prompt style through', async (type) => {
-        await showAlert(type, 'classic');
+    it.each(['background', 'intrusive'] as const)('%s: passes the prompt options through', async (type) => {
+        await showAlert(type, 'classic', true);
 
-        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', 'classic', TAB_ID);
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', {style: 'classic', dismissOnClickOutside: false}, TAB_ID);
     });
 
     it('none: does nothing', async () => {
@@ -77,6 +83,57 @@ describe('BadgeTimerBackground horn-ready alert', () => {
 
         expect(tabsUpdate).not.toHaveBeenCalled();
         expect(messenger.sendMessage).not.toHaveBeenCalled();
+    });
+});
+
+describe('BadgeTimerBackground taskbar flash', () => {
+    let windowsUpdate: ReturnType<typeof vi.fn>;
+
+    async function notify(settings: Partial<UserSettings>) {
+        // Reach the private notification fan-out directly; the full horn-ready timer flow is not under test here
+        const bg = new BadgeTimerBackground(mock<LoggerService>(), mock<SettingsService>()) as unknown as {
+            settings: UserSettings;
+            triggerHornReadyNotifications(tabId: number): Promise<void>;
+        };
+        bg.settings = {
+            'notification-sound': false,
+            'notification-desktop': false,
+            'notification-alert-type': 'none',
+            ...settings,
+        } as UserSettings;
+        await bg.triggerHornReadyNotifications(TAB_ID);
+    }
+
+    beforeEach(() => {
+        messenger.sendMessage.mockReset().mockResolvedValue(undefined);
+        windowsUpdate = vi.fn().mockResolvedValue({});
+        vi.stubGlobal('chrome', {
+            tabs: {update: vi.fn(), get: vi.fn().mockResolvedValue({id: TAB_ID, windowId: WINDOW_ID})},
+            windows: {update: windowsUpdate},
+        });
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('flashes the tab\'s window when enabled, even with no other notification on', async () => {
+        await notify({'notification-flash-taskbar': true});
+
+        expect(windowsUpdate).toHaveBeenCalledWith(WINDOW_ID, {drawAttention: true});
+    });
+
+    it('does not flash when disabled', async () => {
+        await notify({'notification-flash-taskbar': false, 'notification-alert-type': 'background'});
+
+        expect(windowsUpdate).not.toHaveBeenCalled();
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', expect.anything(), TAB_ID);
+    });
+
+    it('does not throw if flashing fails', async () => {
+        windowsUpdate.mockRejectedValue(new Error('no window'));
+
+        await expect(notify({'notification-flash-taskbar': true})).resolves.toBeUndefined();
     });
 });
 
@@ -222,6 +279,28 @@ describe('BadgeTimerBackground horn alert delay', () => {
         expect(soundCalls()).toHaveLength(0);
 
         await vi.advanceTimersByTimeAsync(1000);
+        expect(soundCalls()).toHaveLength(1);
+    });
+
+    it('does not alert when the horn is being sounded as the delay runs out', async () => {
+        settings['notification-alert-delay'] = 5;
+        await createBackground(10);
+
+        // User sounds the horn during the delay; the request is still in flight when the alert comes due
+        await vi.advanceTimersByTimeAsync(14_000);
+        handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: 0, updatedAt: Date.now(), hornSounding: true},
+            sender: {tab: {id: TAB_ID}},
+        });
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(soundCalls()).toHaveLength(0);
+
+        // The horn response brings the new cooldown, which rearms the alert
+        handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: 10, updatedAt: Date.now()},
+            sender: {tab: {id: TAB_ID}},
+        });
+        await vi.advanceTimersByTimeAsync(15_500);
         expect(soundCalls()).toHaveLength(1);
     });
 
