@@ -65,6 +65,30 @@ export default defineConfig(
         },
     },
 
+    // Context boundaries: code that runs outside the MouseHunt page (background, popup, options)
+    // or is meant to be context-agnostic must not pull in page-only code (`hg`/`user` globals, game DOM).
+    {
+        files: [
+            'src/scripts/entrypoints/background/**',
+            'src/scripts/entrypoints/options/**',
+            'src/scripts/entrypoints/popup/**',
+            'src/scripts/entrypoints/theme/**',
+            'src/scripts/**/*.background.ts',
+            'src/scripts/services/**',
+            'src/scripts/types/**',
+            'src/scripts/util/**',
+        ],
+        rules: {
+            'no-restricted-imports': ['error', {
+                patterns: [{
+                    regex: '^(@scripts/page(/|$)|(\\.\\.?/)+page(/|$))',
+                    allowTypeImports: true,
+                    message: 'Page-only code (src/scripts/page) cannot be imported outside the page context.',
+                }],
+            }],
+        },
+    },
+
     // Test-specific rules
     {
         files: ['**/*.spec.ts'],
