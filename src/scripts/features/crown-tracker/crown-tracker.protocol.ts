@@ -1,3 +1,4 @@
+import { defineBridge } from '@scripts/services/messaging/bridge';
 import z from 'zod';
 
 export const Crowns = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const;
@@ -22,3 +23,7 @@ export type CrownTrackerSubmitResult = {
 export interface CrownTrackerProtocolMap {
     submitCrowns(data: CrownData): CrownTrackerSubmitResult;
 }
+
+export const crownTrackerBridge = defineBridge<CrownTrackerProtocolMap>('mhct-helper-extension_crown-tracker', {
+    submitCrowns: 'toBackground',
+});

@@ -1,14 +1,15 @@
 import type { LoggerService } from '@scripts/services/logging/logger.service';
 
 import { BrowserApi } from '@scripts/services/browser/browser-api';
-import { defineExtensionMessaging } from '@webext-core/messaging';
+import { createExtensionMessenger } from '@scripts/services/messaging/bridge';
 import { z } from 'zod';
 
-import type { CrownData, CrownTrackerProtocolMap, CrownTrackerSubmitResult } from './crown-tracker.protocol';
+import type { CrownData, CrownTrackerSubmitResult } from './crown-tracker.protocol';
 
+import { crownTrackerBridge } from './crown-tracker.protocol';
 import { crownDataSchema, Crowns } from './crown-tracker.protocol';
 
-export const crownTrackerExtensionMessenger = defineExtensionMessaging<CrownTrackerProtocolMap>();
+export const crownTrackerExtensionMessenger = createExtensionMessenger(crownTrackerBridge);
 
 /**
  * Crown Tracker background module to handle King's Crown data submissions.

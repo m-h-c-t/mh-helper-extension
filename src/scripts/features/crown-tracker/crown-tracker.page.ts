@@ -4,15 +4,15 @@ import type { LoggerService } from '@scripts/services/logging';
 import type { HgResponse } from '@scripts/types/hg';
 
 import { LogLevel } from '@scripts/services/logging';
-import { defineWindowMessaging } from '@webext-core/messaging/page';
+import { createWindowMessenger } from '@scripts/services/messaging/bridge';
 import { z } from 'zod';
 
 import type { ExtensionLog } from '../extension-log/extension-log.page';
-import type { CrownData, CrownTrackerProtocolMap, CrownTrackerSubmitResult } from './crown-tracker.protocol';
+import type { CrownData, CrownTrackerSubmitResult } from './crown-tracker.protocol';
 
-export const crownTrackerWindowMessenger = defineWindowMessaging<CrownTrackerProtocolMap>({
-    namespace: 'mhct-helper-extension_crown-tracker',
-});
+import { crownTrackerBridge } from './crown-tracker.protocol';
+
+export const crownTrackerWindowMessenger = createWindowMessenger(crownTrackerBridge);
 
 /**
  * Crown Tracker module to monitor and submit King's Crown data.

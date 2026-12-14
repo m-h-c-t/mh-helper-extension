@@ -1,3 +1,5 @@
+import { defineBridge } from '@scripts/services/messaging/bridge';
+
 export type TurnState = {
     success: true;
     nextActiveTurnSeconds: number;
@@ -26,3 +28,12 @@ export interface BadgeTimerProtocolMap {
     soundHorn(): void;
     confirmHorn(options: HornPromptOptions): void;
 }
+
+export const badgeTimerBridge = defineBridge<BadgeTimerProtocolMap>('mhct-helper-extension_badgeTimer', {
+    getTimeLeft: 'none',
+    sendTurnState: 'toBackground',
+    sendLoggedOut: 'toBackground',
+    playSound: 'toPage',
+    soundHorn: 'toPage',
+    confirmHorn: 'toPage',
+});

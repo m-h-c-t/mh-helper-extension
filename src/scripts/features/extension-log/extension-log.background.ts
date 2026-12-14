@@ -1,10 +1,12 @@
 import type { LoggerService } from '@scripts/services/logging';
 
-import { defineExtensionMessaging } from '@webext-core/messaging';
+import { createExtensionMessenger } from '@scripts/services/messaging/bridge';
 
-import type { ExtensionLogData, ExtensionLogProtocolMap } from './extension-log.protocol';
+import type { ExtensionLogData } from './extension-log.protocol';
 
-export const extensionLogExtensionMessenger = defineExtensionMessaging<ExtensionLogProtocolMap>();
+import { extensionLogBridge } from './extension-log.protocol';
+
+export const extensionLogExtensionMessenger = createExtensionMessenger(extensionLogBridge);
 
 export class ExtensionLogBackground {
     constructor(

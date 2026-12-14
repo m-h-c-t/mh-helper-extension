@@ -2,15 +2,14 @@ import type { InterceptorService, RequestBody, RequestEventParams } from '@scrip
 import type { HgResponse, User } from '@scripts/types/hg';
 
 import { HornHud } from '@scripts/page/hornHud';
-import { defineWindowMessaging } from '@webext-core/messaging/page';
+import { createWindowMessenger } from '@scripts/services/messaging/bridge';
 
-import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.protocol';
+import type { HornPromptOptions, TurnState } from './badge-timer.protocol';
 
+import { badgeTimerBridge } from './badge-timer.protocol';
 import { HornPrompt } from './horn-prompt';
 
-export const badgeTimerWindowMessenger = defineWindowMessaging<BadgeTimerProtocolMap>({
-    namespace: 'mhct-helper-extension_badgeTimer',
-});
+export const badgeTimerWindowMessenger = createWindowMessenger(badgeTimerBridge);
 
 const HORN_REQUEST_PATH = '/managers/ajax/turns/activeturn.php';
 

@@ -1,11 +1,14 @@
 import type { LoggerService } from '@scripts/services/logging';
 import type { SettingsService, SettingsUpdate, UserSettings } from '@scripts/services/settings/settings.service';
 
-import { defineExtensionMessaging, type ExtensionMessage } from '@webext-core/messaging';
+import { createExtensionMessenger } from '@scripts/services/messaging/bridge';
+import { type ExtensionMessage } from '@webext-core/messaging';
 
-import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.protocol';
+import type { HornPromptOptions, TurnState } from './badge-timer.protocol';
 
-export const badgeTimerExtensionMessenger = defineExtensionMessaging<BadgeTimerProtocolMap>();
+import { badgeTimerBridge } from './badge-timer.protocol';
+
+export const badgeTimerExtensionMessenger = createExtensionMessenger(badgeTimerBridge);
 
 // Constants
 const BADGE_UPDATE_INTERVAL_MS = 500;
