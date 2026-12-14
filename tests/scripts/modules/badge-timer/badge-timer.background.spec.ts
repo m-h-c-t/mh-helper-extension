@@ -230,6 +230,28 @@ describe('BadgeTimerBackground horn alert delay', () => {
         expect(soundCalls()).toHaveLength(1);
     });
 
+    it('does not alert when the horn is being sounded as the delay runs out', async () => {
+        settings['notification-alert-delay'] = 5;
+        await createBackground(10);
+
+        // User sounds the horn during the delay; the request is still in flight when the alert comes due
+        await vi.advanceTimersByTimeAsync(14_000);
+        handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: 0, updatedAt: Date.now(), hornSounding: true},
+            sender: {tab: {id: TAB_ID}},
+        });
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(soundCalls()).toHaveLength(0);
+
+        // The horn response brings the new cooldown, which rearms the alert
+        handlers.get('sendTurnState')!({
+            data: {success: true, nextActiveTurnSeconds: 10, updatedAt: Date.now()},
+            sender: {tab: {id: TAB_ID}},
+        });
+        await vi.advanceTimersByTimeAsync(15_500);
+        expect(soundCalls()).toHaveLength(1);
+    });
+
     it('accepts a delay stored as a string', async () => {
         settings['notification-alert-delay'] = '4' as unknown as number;
         await createBackground(10);

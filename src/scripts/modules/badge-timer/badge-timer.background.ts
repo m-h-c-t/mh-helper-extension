@@ -109,6 +109,12 @@ export class BadgeTimerBackground {
             return;
         }
 
+        // The horn for this turn is being sounded: alerting now would only interrupt it.
+        // The response that follows starts a new cooldown, which rearms the alert.
+        if (turnState.hornSounding) {
+            this.hasNotifiedHornReady = true;
+        }
+
         const reportedReadyAt = turnState.updatedAt + (turnState.nextActiveTurnSeconds * 1000);
         const previousReadyAt = this.hornReadyAt;
 

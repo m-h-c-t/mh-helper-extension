@@ -18,9 +18,11 @@ vi.mock('@webext-core/messaging/page', () => ({
 }));
 
 type ResponseHandler = (event: {request: {action?: string}, response: {user?: unknown}}) => void;
+type RequestHandler = (event: {url: URL, requestId: string, request: object}) => Promise<void>;
 
 describe('BadgeTimer', () => {
     let responseHandler: ResponseHandler;
+    let requestHandler: RequestHandler;
     let prompt: HornPrompt;
 
     function getMessageHandler(name: string): (message?: {data: unknown}) => unknown {
@@ -39,9 +41,11 @@ describe('BadgeTimer', () => {
         messenger.sendMessage.mockReset().mockResolvedValue(undefined);
 
         const interceptor = {
-            on: vi.fn((event: string, handler: ResponseHandler) => {
+            on: vi.fn((event: string, handler: unknown) => {
                 if (event === 'response') {
-                    responseHandler = handler;
+                    responseHandler = handler as ResponseHandler;
+                } else if (event === 'request') {
+                    requestHandler = handler as RequestHandler;
                 }
             }),
         } as unknown as InterceptorService;
@@ -60,6 +64,50 @@ describe('BadgeTimer', () => {
 
         expect(prompt.show).toHaveBeenCalledWith(options);
         expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    describe('horn request', () => {
+        const request = (path: string) => requestHandler({
+            url: new URL(`https://www.mousehuntgame.com${path}`),
+            requestId: '1',
+            request: {},
+        });
+
+        beforeEach(() => {
+            messenger.sendMessage.mockClear();
+        });
+
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
+        it('sends a horn-sounding turn state', async () => {
+            vi.stubGlobal('user', {next_activeturn_seconds: 0, has_puzzle: false});
+
+            await request('/managers/ajax/turns/activeturn.php');
+
+            expect(messenger.sendMessage).toHaveBeenCalledWith('sendTurnState', expect.objectContaining({
+                success: true,
+                nextActiveTurnSeconds: 0,
+                hornSounding: true,
+            }));
+        });
+
+        it('ignores other requests', async () => {
+            vi.stubGlobal('user', {next_activeturn_seconds: 0, has_puzzle: false});
+
+            await request('/managers/ajax/pages/page.php');
+
+            expect(messenger.sendMessage).not.toHaveBeenCalled();
+        });
+
+        it('sends nothing when the turn state is an error', async () => {
+            vi.stubGlobal('user', {next_activeturn_seconds: 0, has_puzzle: true});
+
+            await request('/managers/ajax/turns/activeturn.php');
+
+            expect(messenger.sendMessage).not.toHaveBeenCalled();
+        });
     });
 
     it.each([

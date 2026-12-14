@@ -2,6 +2,8 @@ export type TurnState = {
     success: true;
     nextActiveTurnSeconds: number;
     updatedAt: number; // Timestamp in milliseconds when this state was captured
+    /** Set when the horn is being sounded and its response (with the new cooldown) is still pending. */
+    hornSounding?: boolean;
 } | {
     success: false;
     error: 'King\'s Reward' | 'Logged out' | 'Unknown';
