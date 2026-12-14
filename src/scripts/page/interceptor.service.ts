@@ -1,5 +1,5 @@
 // mswjs correctly handles promise listeners internally
-import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { ExtensionLog } from '@scripts/features/extension-log/extension-log.page';
 import type { SubmissionService } from '@scripts/services/submission.service';
 
 import { BatchInterceptor } from '@mswjs/interceptors';

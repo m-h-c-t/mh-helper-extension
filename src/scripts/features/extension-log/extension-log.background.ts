@@ -2,7 +2,7 @@ import type { LoggerService } from '@scripts/services/logging';
 
 import { defineExtensionMessaging } from '@webext-core/messaging';
 
-import type { ExtensionLogData, ExtensionLogProtocolMap } from './extension-log.types';
+import type { ExtensionLogData, ExtensionLogProtocolMap } from './extension-log.protocol';
 
 export const extensionLogExtensionMessenger = defineExtensionMessaging<ExtensionLogProtocolMap>();
 

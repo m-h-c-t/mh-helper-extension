@@ -1,4 +1,4 @@
-import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { ExtensionLog } from '@scripts/features/extension-log/extension-log.page';
 import type { LoggerService } from '@scripts/services/logging';
 import type { UserSettings } from '@scripts/services/settings/settings.service';
 import type { SubmissionService } from '@scripts/services/submission.service';

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { InterceptorService } from '@scripts/page/interceptor.service';
 
-import { BadgeTimer } from '@scripts/features/badge-timer/badge-timer';
+import { BadgeTimer } from '@scripts/features/badge-timer/badge-timer.page';
 import { HornPrompt } from '@scripts/features/badge-timer/horn-prompt';
 import { HornHud } from '@scripts/page/hornHud';
 

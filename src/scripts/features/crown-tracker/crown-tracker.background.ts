@@ -4,9 +4,9 @@ import { BrowserApi } from '@scripts/services/browser/browser-api';
 import { defineExtensionMessaging } from '@webext-core/messaging';
 import { z } from 'zod';
 
-import type { CrownData, CrownTrackerProtocolMap, CrownTrackerSubmitResult } from './crown-tracker.types';
+import type { CrownData, CrownTrackerProtocolMap, CrownTrackerSubmitResult } from './crown-tracker.protocol';
 
-import { crownDataSchema, Crowns } from './crown-tracker.types';
+import { crownDataSchema, Crowns } from './crown-tracker.protocol';
 
 export const crownTrackerExtensionMessenger = defineExtensionMessaging<CrownTrackerProtocolMap>();
 

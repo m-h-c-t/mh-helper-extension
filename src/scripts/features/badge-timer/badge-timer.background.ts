@@ -3,7 +3,7 @@ import type { SettingsService, SettingsUpdate, UserSettings } from '@scripts/ser
 
 import { defineExtensionMessaging, type ExtensionMessage } from '@webext-core/messaging';
 
-import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.types';
+import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.protocol';
 
 export const badgeTimerExtensionMessenger = defineExtensionMessaging<BadgeTimerProtocolMap>();
 

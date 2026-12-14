@@ -1,4 +1,4 @@
-import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { ExtensionLog } from '@scripts/features/extension-log/extension-log.page';
 import type { LinkedHuntContext } from '@scripts/hunt-recording/filter/linkedRules';
 import type { HuntRecorder } from '@scripts/hunt-recording/recorder/hunt-recorder';
 import type { ItemCache } from '@scripts/hunt-recording/recorder/item-cache';

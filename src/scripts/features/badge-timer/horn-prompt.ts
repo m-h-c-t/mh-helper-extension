@@ -1,4 +1,4 @@
-import type { HornPromptOptions, HornPromptStyle } from './badge-timer.types';
+import type { HornPromptOptions, HornPromptStyle } from './badge-timer.protocol';
 
 export const HORN_PROMPT_HOST_ID = 'mhct-horn-prompt';
 

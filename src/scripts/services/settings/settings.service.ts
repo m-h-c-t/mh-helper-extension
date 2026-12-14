@@ -1,4 +1,4 @@
-import type { HornPromptStyle } from '@scripts/features/badge-timer/badge-timer.types';
+import type { HornPromptStyle } from '@scripts/features/badge-timer/badge-timer.protocol';
 import type { Observable } from 'rxjs';
 
 import { filter, mergeMap } from 'rxjs';

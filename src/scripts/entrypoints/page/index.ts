@@ -6,9 +6,9 @@ import type { UserSettings } from '@scripts/services/settings/settings.service';
 import type { User } from '@scripts/types/hg';
 
 import * as successHandlers from '@scripts/ajax-handlers';
-import { BadgeTimer } from '@scripts/features/badge-timer/badge-timer';
-import { CrownTracker } from '@scripts/features/crown-tracker/crown-tracker';
-import { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import { BadgeTimer } from '@scripts/features/badge-timer/badge-timer.page';
+import { CrownTracker } from '@scripts/features/crown-tracker/crown-tracker.page';
+import { ExtensionLog } from '@scripts/features/extension-log/extension-log.page';
 import { HuntTracker } from '@scripts/hunt-recording/recorder/hunt-tracker';
 import { HgGlobalsService } from '@scripts/page/hg-globals.service';
 import { HornHud } from '@scripts/page/hornHud';

@@ -1,11 +1,11 @@
-import type { CrownData, CrownTrackerSubmitResult } from '@scripts/features/crown-tracker/crown-tracker.types';
-import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { CrownData, CrownTrackerSubmitResult } from '@scripts/features/crown-tracker/crown-tracker.protocol';
+import type { ExtensionLog } from '@scripts/features/extension-log/extension-log.page';
 import type { InterceptorService, RequestBody, RequestEventParams, ResponseEventParams } from '@scripts/page/interceptor.service';
 import type { ApiService } from '@scripts/services/api.service';
 import type { LoggerService } from '@scripts/services/logging';
 import type { HgResponse } from '@scripts/types/hg';
 
-import { CrownTracker, crownTrackerWindowMessenger } from '@scripts/features/crown-tracker/crown-tracker';
+import { CrownTracker, crownTrackerWindowMessenger } from '@scripts/features/crown-tracker/crown-tracker.page';
 import { LogLevel } from '@scripts/services/logging';
 import { HgResponseBuilder } from '@tests/utility/builders';
 import { mock } from 'vitest-mock-extended';

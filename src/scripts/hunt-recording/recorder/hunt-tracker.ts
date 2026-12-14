@@ -1,4 +1,4 @@
-import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { ExtensionLog } from '@scripts/features/extension-log/extension-log.page';
 import type { HgGlobalsService } from '@scripts/page/hg-globals.service';
 import type { InterceptorService, RequestEventParams, ResponseEventParams } from '@scripts/page/interceptor.service';
 import type { ApiService } from '@scripts/services/api.service';

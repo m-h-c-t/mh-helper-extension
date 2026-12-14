@@ -7,8 +7,8 @@ import { LogLevel } from '@scripts/services/logging';
 import { defineWindowMessaging } from '@webext-core/messaging/page';
 import { z } from 'zod';
 
-import type { ExtensionLog } from '../extension-log/extension-log';
-import type { CrownData, CrownTrackerProtocolMap, CrownTrackerSubmitResult } from './crown-tracker.types';
+import type { ExtensionLog } from '../extension-log/extension-log.page';
+import type { CrownData, CrownTrackerProtocolMap, CrownTrackerSubmitResult } from './crown-tracker.protocol';
 
 export const crownTrackerWindowMessenger = defineWindowMessaging<CrownTrackerProtocolMap>({
     namespace: 'mhct-helper-extension_crown-tracker',

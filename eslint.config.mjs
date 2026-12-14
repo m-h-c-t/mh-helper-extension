@@ -84,6 +84,10 @@ export default defineConfig(
                     regex: '^(@scripts/page(/|$)|(\\.\\.?/)+page(/|$))',
                     allowTypeImports: true,
                     message: 'Page-only code (src/scripts/page) cannot be imported outside the page context.',
+                }, {
+                    regex: '\\.page$',
+                    allowTypeImports: true,
+                    message: 'The page half of a feature (*.page.ts) cannot be imported outside the page context. Share types via *.protocol.ts.',
                 }],
             }],
         },

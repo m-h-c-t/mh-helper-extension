@@ -1,9 +1,9 @@
-import { badgeTimerWindowMessenger } from '@scripts/features/badge-timer/badge-timer';
 import { badgeTimerExtensionMessenger } from '@scripts/features/badge-timer/badge-timer.background';
-import { crownTrackerWindowMessenger } from '@scripts/features/crown-tracker/crown-tracker';
+import { badgeTimerWindowMessenger } from '@scripts/features/badge-timer/badge-timer.page';
 import { crownTrackerExtensionMessenger } from '@scripts/features/crown-tracker/crown-tracker.background';
-import { extensionLogWindowMessenger } from '@scripts/features/extension-log/extension-log';
+import { crownTrackerWindowMessenger } from '@scripts/features/crown-tracker/crown-tracker.page';
 import { extensionLogExtensionMessenger } from '@scripts/features/extension-log/extension-log.background';
+import { extensionLogWindowMessenger } from '@scripts/features/extension-log/extension-log.page';
 
 crownTrackerWindowMessenger.onMessage('submitCrowns', async (message) => {
     return await crownTrackerExtensionMessenger.sendMessage('submitCrowns', message.data);

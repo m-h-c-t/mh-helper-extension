@@ -4,7 +4,7 @@ import type { HgResponse, User } from '@scripts/types/hg';
 import { HornHud } from '@scripts/page/hornHud';
 import { defineWindowMessaging } from '@webext-core/messaging/page';
 
-import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.types';
+import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.protocol';
 
 import { HornPrompt } from './horn-prompt';
 
