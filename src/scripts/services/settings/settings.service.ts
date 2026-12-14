@@ -29,6 +29,7 @@ export interface UserSettings {
     'notification-custom': boolean;
     'notification-custom-url': string;
     'notification-desktop': boolean;
+    'notification-flash-taskbar': boolean;
     'notification-alert-type': 'none' | 'intrusive' | 'background';
     'notification-alert-style': HornPromptStyle;
     'notification-alert-stay-open': boolean;
@@ -56,6 +57,7 @@ export class SettingsService {
         'notification-custom': false,
         'notification-custom-url': '',
         'notification-desktop': false,
+        'notification-flash-taskbar': false,
         'notification-alert-type': 'none',
         'notification-alert-style': 'modern',
         'notification-alert-stay-open': false,

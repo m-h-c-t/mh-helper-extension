@@ -83,6 +83,7 @@ function stubContentScript() {
                     'notification-custom': false,
                     'notification-custom-url': '',
                     'notification-desktop': false,
+                    'notification-flash-taskbar': false,
                     'notification-alert-type': 'none',
                     'notification-alert-style': 'modern',
                     'notification-alert-stay-open': false,

@@ -19,6 +19,7 @@ vi.mock('@webext-core/messaging', () => ({
 
 const TAB_ID = 42;
 const NOW = 1_000_000;
+const WINDOW_ID = 7;
 
 describe('BadgeTimerBackground horn-ready alert', () => {
     let tabsUpdate: ReturnType<typeof vi.fn>;
@@ -82,6 +83,57 @@ describe('BadgeTimerBackground horn-ready alert', () => {
 
         expect(tabsUpdate).not.toHaveBeenCalled();
         expect(messenger.sendMessage).not.toHaveBeenCalled();
+    });
+});
+
+describe('BadgeTimerBackground taskbar flash', () => {
+    let windowsUpdate: ReturnType<typeof vi.fn>;
+
+    async function notify(settings: Partial<UserSettings>) {
+        // Reach the private notification fan-out directly; the full horn-ready timer flow is not under test here
+        const bg = new BadgeTimerBackground(mock<LoggerService>(), mock<SettingsService>()) as unknown as {
+            settings: UserSettings;
+            triggerHornReadyNotifications(tabId: number): Promise<void>;
+        };
+        bg.settings = {
+            'notification-sound': false,
+            'notification-desktop': false,
+            'notification-alert-type': 'none',
+            ...settings,
+        } as UserSettings;
+        await bg.triggerHornReadyNotifications(TAB_ID);
+    }
+
+    beforeEach(() => {
+        messenger.sendMessage.mockReset().mockResolvedValue(undefined);
+        windowsUpdate = vi.fn().mockResolvedValue({});
+        vi.stubGlobal('chrome', {
+            tabs: {update: vi.fn(), get: vi.fn().mockResolvedValue({id: TAB_ID, windowId: WINDOW_ID})},
+            windows: {update: windowsUpdate},
+        });
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('flashes the tab\'s window when enabled, even with no other notification on', async () => {
+        await notify({'notification-flash-taskbar': true});
+
+        expect(windowsUpdate).toHaveBeenCalledWith(WINDOW_ID, {drawAttention: true});
+    });
+
+    it('does not flash when disabled', async () => {
+        await notify({'notification-flash-taskbar': false, 'notification-alert-type': 'background'});
+
+        expect(windowsUpdate).not.toHaveBeenCalled();
+        expect(messenger.sendMessage).toHaveBeenCalledWith('confirmHorn', expect.anything(), TAB_ID);
+    });
+
+    it('does not throw if flashing fails', async () => {
+        windowsUpdate.mockRejectedValue(new Error('no window'));
+
+        await expect(notify({'notification-flash-taskbar': true})).resolves.toBeUndefined();
     });
 });
 

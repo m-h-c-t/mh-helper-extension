@@ -304,7 +304,7 @@ export class BadgeTimerBackground {
     }
 
     /**
-     * Trigger all horn-ready notifications (sound, desktop notification, alerts).
+     * Trigger all horn-ready notifications (sound, desktop notification, alerts, taskbar flash).
      * @param tabId - The MouseHunt tab ID
      */
     private async triggerHornReadyNotifications(tabId: number): Promise<void> {
@@ -312,6 +312,7 @@ export class BadgeTimerBackground {
         await this.playHornReadySound(tabId);
         await this.showDesktopNotification();
         await this.showHornReadyAlert(tabId);
+        await this.flashTaskbar(tabId);
     }
 
     /**
@@ -381,6 +382,24 @@ export class BadgeTimerBackground {
             case 'none':
                 // No alert to show
                 break;
+        }
+    }
+
+    /**
+     * Flash the MouseHunt window's taskbar entry if enabled, so the horn is noticed
+     * while the browser is in the background. Chrome clears this when the window is focused.
+     * @param tabId - The MouseHunt tab ID
+     */
+    private async flashTaskbar(tabId: number): Promise<void> {
+        if (this.settings['notification-flash-taskbar'] !== true) {
+            return;
+        }
+
+        try {
+            const tab = await chrome.tabs.get(tabId);
+            await chrome.windows.update(tab.windowId, {drawAttention: true});
+        } catch (error) {
+            this.logger.warn('Unable to flash taskbar for horn ready', error);
         }
     }
 
