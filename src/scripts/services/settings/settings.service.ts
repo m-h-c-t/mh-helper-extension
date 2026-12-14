@@ -31,6 +31,7 @@ export interface UserSettings {
     'notification-desktop': boolean;
     'notification-alert-type': 'none' | 'intrusive' | 'background';
     'notification-alert-style': HornPromptStyle;
+    'notification-alert-stay-open': boolean;
     'notification-alert-delay': number;
     'notification-message-display': 'hud' | 'toast' | 'banner';
     'notification-success-messages': boolean;
@@ -57,6 +58,7 @@ export class SettingsService {
         'notification-desktop': false,
         'notification-alert-type': 'none',
         'notification-alert-style': 'modern',
+        'notification-alert-stay-open': false,
         'notification-alert-delay': 1,
         'notification-message-display': 'hud',
         'notification-success-messages': true,

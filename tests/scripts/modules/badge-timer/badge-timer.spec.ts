@@ -55,9 +55,10 @@ describe('BadgeTimer', () => {
         const confirmSpy = vi.fn(() => true);
         window.confirm = confirmSpy;
 
-        void getMessageHandler('confirmHorn')({data: style});
+        const options = {style, dismissOnClickOutside: false};
+        void getMessageHandler('confirmHorn')({data: options});
 
-        expect(prompt.show).toHaveBeenCalledWith(style);
+        expect(prompt.show).toHaveBeenCalledWith(options);
         expect(confirmSpy).not.toHaveBeenCalled();
     });
 

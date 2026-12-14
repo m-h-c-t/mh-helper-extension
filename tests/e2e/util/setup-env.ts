@@ -85,6 +85,7 @@ function stubContentScript() {
                     'notification-desktop': false,
                     'notification-alert-type': 'none',
                     'notification-alert-style': 'modern',
+                    'notification-alert-stay-open': false,
                     'notification-alert-delay': 1,
                     'notification-message-display': 'hud',
                     'notification-success-messages': true,
