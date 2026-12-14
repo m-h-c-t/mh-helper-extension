@@ -1,7 +1,7 @@
-import { ConsoleLogger } from './services/logging';
-import { MigrationRunnerService } from './services/settings/settings-migrations/migration-runner.service';
-import { SettingsService } from './services/settings/settings.service';
-import { HornHud } from './util/hornHud';
+import { ConsoleLogger } from '@scripts/services/logging';
+import { MigrationRunnerService } from '@scripts/services/settings/settings-migrations/migration-runner.service';
+import { SettingsService } from '@scripts/services/settings/settings.service';
+import { HornHud } from '@scripts/util/hornHud';
 
 (async function () {
     if (document.body == null) {

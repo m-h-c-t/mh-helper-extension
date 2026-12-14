@@ -1,5 +1,5 @@
-import { ConsoleLogger } from './services/logging';
-import { SettingsService } from './services/settings/settings.service';
+import { ConsoleLogger } from '@scripts/services/logging';
+import { SettingsService } from '@scripts/services/settings/settings.service';
 
 // eslint-disable-next-line no-undef
 const isDev = process.env.ENV === 'development';

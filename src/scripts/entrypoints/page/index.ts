@@ -2,22 +2,22 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import type { UserSettings } from './services/settings/settings.service';
-import type { User } from './types/hg';
+import type { UserSettings } from '@scripts/services/settings/settings.service';
+import type { User } from '@scripts/types/hg';
 
-import { HuntTracker } from './hunt-recording/hunt-tracker';
-import * as successHandlers from './modules/ajax-handlers';
-import { BadgeTimer } from './modules/badge-timer/badge-timer';
-import { CrownTracker } from './modules/crown-tracker/crown-tracker';
-import { ExtensionLog } from './modules/extension-log/extension-log';
-import { ApiService } from './services/api.service';
-import { EnvironmentService } from './services/environment.service';
-import { HgGlobalsService } from './services/hg-globals.service';
-import { InterceptorService } from './services/interceptor.service';
-import { ConsoleLogger, LogLevel } from './services/logging';
-import { MouseRipApiService } from './services/mouserip-api.service';
-import { SubmissionService } from './services/submission.service';
-import { HornHud } from './util/hornHud';
+import { HuntTracker } from '@scripts/hunt-recording/hunt-tracker';
+import * as successHandlers from '@scripts/modules/ajax-handlers';
+import { BadgeTimer } from '@scripts/modules/badge-timer/badge-timer';
+import { CrownTracker } from '@scripts/modules/crown-tracker/crown-tracker';
+import { ExtensionLog } from '@scripts/modules/extension-log/extension-log';
+import { ApiService } from '@scripts/services/api.service';
+import { EnvironmentService } from '@scripts/services/environment.service';
+import { HgGlobalsService } from '@scripts/services/hg-globals.service';
+import { InterceptorService } from '@scripts/services/interceptor.service';
+import { ConsoleLogger, LogLevel } from '@scripts/services/logging';
+import { MouseRipApiService } from '@scripts/services/mouserip-api.service';
+import { SubmissionService } from '@scripts/services/submission.service';
+import { HornHud } from '@scripts/util/hornHud';
 
 declare global {
     interface Window {

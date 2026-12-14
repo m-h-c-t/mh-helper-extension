@@ -31,13 +31,13 @@ module.exports = () => {
      */
     return {
         entry: {
-            background: './src/scripts/background.ts',
-            'content/content-message-handler': './src/scripts/content/content-message-handler.ts',
-            content: './src/scripts/content.js',
-            main: './src/scripts/main.ts',
-            options: './src/scripts/options.js',
-            popup: './src/scripts/popup.js',
-            theme: './src/scripts/theme.js',
+            background: './src/scripts/entrypoints/background/index.ts',
+            'content/content-message-handler': './src/scripts/entrypoints/content/message-handler.ts',
+            content: './src/scripts/entrypoints/content/index.js',
+            main: './src/scripts/entrypoints/page/index.ts',
+            options: './src/scripts/entrypoints/options/index.js',
+            popup: './src/scripts/entrypoints/popup/index.js',
+            theme: './src/scripts/entrypoints/theme/index.js',
         },
         output: {
             path: path.resolve(__dirname, 'dist', browser),

@@ -1,4 +1,4 @@
-import { badgeTimerExtensionMessenger } from './modules/badge-timer/badge-timer.background';
+import { badgeTimerExtensionMessenger } from '@scripts/modules/badge-timer/badge-timer.background';
 
 // JS script available only within the pop-up html pages (popup.html & popup2.html)
 /**

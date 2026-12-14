@@ -32,7 +32,7 @@ beforeAll(async () => {
         .useFakeTimers()
         .setSystemTime(1212121000);
 
-    await import('@scripts/main');
+    await import('@scripts/entrypoints/page');
     await mainLoaded;
 });
 

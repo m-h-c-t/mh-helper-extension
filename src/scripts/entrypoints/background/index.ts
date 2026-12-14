@@ -1,5 +1,6 @@
-import MainBackground from './background/main.background';
-import { ConsoleLogger } from './services/logging';
+import { ConsoleLogger } from '@scripts/services/logging';
+
+import MainBackground from './main.background';
 
 const logger = new ConsoleLogger(false);
 const mhctMain = new MainBackground();
