@@ -5,11 +5,11 @@
 import type { UserSettings } from '@scripts/services/settings/settings.service';
 import type { User } from '@scripts/types/hg';
 
-import { HuntTracker } from '@scripts/hunt-recording/hunt-tracker';
-import * as successHandlers from '@scripts/modules/ajax-handlers';
-import { BadgeTimer } from '@scripts/modules/badge-timer/badge-timer';
-import { CrownTracker } from '@scripts/modules/crown-tracker/crown-tracker';
-import { ExtensionLog } from '@scripts/modules/extension-log/extension-log';
+import * as successHandlers from '@scripts/ajax-handlers';
+import { BadgeTimer } from '@scripts/features/badge-timer/badge-timer';
+import { CrownTracker } from '@scripts/features/crown-tracker/crown-tracker';
+import { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import { HuntTracker } from '@scripts/hunt-recording/recorder/hunt-tracker';
 import { ApiService } from '@scripts/services/api.service';
 import { EnvironmentService } from '@scripts/services/environment.service';
 import { HgGlobalsService } from '@scripts/services/hg-globals.service';

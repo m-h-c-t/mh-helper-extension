@@ -1,7 +1,7 @@
-import { BadgeTimerBackground } from '@scripts/modules/badge-timer/badge-timer.background';
-import { CrownTrackerBackground } from '@scripts/modules/crown-tracker/crown-tracker.background';
-import { ExtensionLogBackground } from '@scripts/modules/extension-log/extension-log.background';
-import { OmniboxBackground } from '@scripts/modules/omnibox/omnibox.background';
+import { BadgeTimerBackground } from '@scripts/features/badge-timer/badge-timer.background';
+import { CrownTrackerBackground } from '@scripts/features/crown-tracker/crown-tracker.background';
+import { ExtensionLogBackground } from '@scripts/features/extension-log/extension-log.background';
+import { OmniboxBackground } from '@scripts/features/omnibox/omnibox.background';
 import { EnvironmentService } from '@scripts/services/environment.service';
 import { ConsoleLogger } from '@scripts/services/logging';
 import { MigrationRunnerService } from '@scripts/services/settings/settings-migrations/migration-runner.service';
