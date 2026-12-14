@@ -2,8 +2,8 @@ import type { LoggerService } from '@scripts/services/logging';
 import type { SubmissionService } from '@scripts/services/submission.service';
 import type { HgItem } from '@scripts/types/mhct';
 
+import * as hgFuncs from '@scripts/page/hgFunctions';
 import { CustomConvertibleIds as Ids } from '@scripts/util/constants';
-import * as hgFuncs from '@scripts/util/hgFunctions';
 import { parseHgInt } from '@scripts/util/number';
 
 import type { SpookyShuffleResponse, TitleRange } from './spookyShuffle.types';

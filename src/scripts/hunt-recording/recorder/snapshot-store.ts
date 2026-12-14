@@ -1,4 +1,4 @@
-import type { InterceptorService } from '@scripts/services/interceptor.service';
+import type { InterceptorService } from '@scripts/page/interceptor.service';
 import type { HgResponse } from '@scripts/types/hg';
 
 import { getMaxEntryId } from './journal';

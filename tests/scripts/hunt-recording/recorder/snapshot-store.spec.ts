@@ -1,4 +1,4 @@
-import type { InterceptorService, ResponseEventParams } from '@scripts/services/interceptor.service';
+import type { InterceptorService, ResponseEventParams } from '@scripts/page/interceptor.service';
 
 import { getMaxEntryId } from '@scripts/hunt-recording/recorder/journal';
 import { SnapshotStore } from '@scripts/hunt-recording/recorder/snapshot-store';

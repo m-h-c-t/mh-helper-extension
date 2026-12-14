@@ -1,5 +1,5 @@
+import type { InterceptorService, RequestBody } from '@scripts/page/interceptor.service';
 import type { ApiService } from '@scripts/services/api.service';
-import type { InterceptorService, RequestBody } from '@scripts/services/interceptor.service';
 import type { LoggerService } from '@scripts/services/logging';
 import type { HgResponse } from '@scripts/types/hg';
 

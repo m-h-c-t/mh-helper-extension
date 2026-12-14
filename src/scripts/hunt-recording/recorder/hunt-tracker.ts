@@ -1,7 +1,7 @@
 import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { HgGlobalsService } from '@scripts/page/hg-globals.service';
+import type { InterceptorService, RequestEventParams, ResponseEventParams } from '@scripts/page/interceptor.service';
 import type { ApiService } from '@scripts/services/api.service';
-import type { HgGlobalsService } from '@scripts/services/hg-globals.service';
-import type { InterceptorService, RequestEventParams, ResponseEventParams } from '@scripts/services/interceptor.service';
 import type { LoggerService } from '@scripts/services/logging';
 import type { MouseRipApiService } from '@scripts/services/mouserip-api.service';
 import type { UserSettings } from '@scripts/services/settings/settings.service';

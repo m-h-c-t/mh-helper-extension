@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-import type { InterceptorService } from '@scripts/services/interceptor.service';
+import type { InterceptorService } from '@scripts/page/interceptor.service';
 
 import { BadgeTimer } from '@scripts/features/badge-timer/badge-timer';
 import { HornPrompt } from '@scripts/features/badge-timer/horn-prompt';
-import { HornHud } from '@scripts/util/hornHud';
+import { HornHud } from '@scripts/page/hornHud';
 
 vi.mock('@scripts/features/badge-timer/horn-prompt');
-vi.mock('@scripts/util/hornHud');
+vi.mock('@scripts/page/hornHud');
 
 const messenger = vi.hoisted(() => ({
     onMessage: vi.fn(),

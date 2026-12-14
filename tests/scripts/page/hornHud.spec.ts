@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { HornHud } from '@scripts/util/hornHud';
+import { HornHud } from '@scripts/page/hornHud';
 
 const ACTIVE = 'huntersHornView__message--active';
 

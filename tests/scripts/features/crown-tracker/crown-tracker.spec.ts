@@ -1,7 +1,7 @@
 import type { CrownData, CrownTrackerSubmitResult } from '@scripts/features/crown-tracker/crown-tracker.types';
 import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { InterceptorService, RequestBody, RequestEventParams, ResponseEventParams } from '@scripts/page/interceptor.service';
 import type { ApiService } from '@scripts/services/api.service';
-import type { InterceptorService, RequestBody, RequestEventParams, ResponseEventParams } from '@scripts/services/interceptor.service';
 import type { LoggerService } from '@scripts/services/logging';
 import type { HgResponse } from '@scripts/types/hg';
 

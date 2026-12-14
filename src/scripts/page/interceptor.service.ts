@@ -1,17 +1,15 @@
 // mswjs correctly handles promise listeners internally
 import type { ExtensionLog } from '@scripts/features/extension-log/extension-log';
+import type { SubmissionService } from '@scripts/services/submission.service';
 
 import { BatchInterceptor } from '@mswjs/interceptors';
 import { FetchInterceptor } from '@mswjs/interceptors/fetch';
 import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest';
+import { LogLevel, type LoggerService } from '@scripts/services/logging';
 import { hgResponseSchema, type HgResponse } from '@scripts/types/hg';
 import qs from 'qs';
 import { Emitter, TypedEvent, type EventMap } from 'rettime';
 import z from 'zod';
-
-import type { SubmissionService } from './submission.service';
-
-import { LogLevel, type LoggerService } from './logging';
 
 export interface RequestEventParams {
     url: URL;

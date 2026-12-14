@@ -1,4 +1,4 @@
-import { HgGlobalsService } from '@scripts/services/hg-globals.service';
+import { HgGlobalsService } from '@scripts/page/hg-globals.service';
 import { UserBuilder } from '@tests/utility/builders';
 
 describe('HgGlobalsService', () => {

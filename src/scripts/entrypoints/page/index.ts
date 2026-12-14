@@ -10,14 +10,14 @@ import { BadgeTimer } from '@scripts/features/badge-timer/badge-timer';
 import { CrownTracker } from '@scripts/features/crown-tracker/crown-tracker';
 import { ExtensionLog } from '@scripts/features/extension-log/extension-log';
 import { HuntTracker } from '@scripts/hunt-recording/recorder/hunt-tracker';
+import { HgGlobalsService } from '@scripts/page/hg-globals.service';
+import { HornHud } from '@scripts/page/hornHud';
+import { InterceptorService } from '@scripts/page/interceptor.service';
 import { ApiService } from '@scripts/services/api.service';
 import { EnvironmentService } from '@scripts/services/environment.service';
-import { HgGlobalsService } from '@scripts/services/hg-globals.service';
-import { InterceptorService } from '@scripts/services/interceptor.service';
 import { ConsoleLogger, LogLevel } from '@scripts/services/logging';
 import { MouseRipApiService } from '@scripts/services/mouserip-api.service';
 import { SubmissionService } from '@scripts/services/submission.service';
-import { HornHud } from '@scripts/util/hornHud';
 
 declare global {
     interface Window {

@@ -1,7 +1,7 @@
-import type { InterceptorService, RequestBody, RequestEventParams } from '@scripts/services/interceptor.service';
+import type { InterceptorService, RequestBody, RequestEventParams } from '@scripts/page/interceptor.service';
 import type { HgResponse, User } from '@scripts/types/hg';
 
-import { HornHud } from '@scripts/util/hornHud';
+import { HornHud } from '@scripts/page/hornHud';
 import { defineWindowMessaging } from '@webext-core/messaging/page';
 
 import type { BadgeTimerProtocolMap, HornPromptOptions, TurnState } from './badge-timer.types';

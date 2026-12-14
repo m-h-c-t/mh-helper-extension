@@ -1,4 +1,4 @@
-import type { InterceptorService, ResponseEventParams } from '@scripts/services/interceptor.service';
+import type { InterceptorService, ResponseEventParams } from '@scripts/page/interceptor.service';
 import type { LoggerService } from '@scripts/services/logging';
 import type { MouseRipApiService } from '@scripts/services/mouserip-api.service';
 import type { HgResponse } from '@scripts/types/hg';

@@ -3,12 +3,12 @@ import type { LoggerService } from '@scripts/services/logging';
 import type { SubmissionService } from '@scripts/services/submission.service';
 
 import { SpookyShuffleAjaxHandler } from '@scripts/ajax-handlers';
+import { getItemsByClass } from '@scripts/page/hgFunctions';
 import { CustomConvertibleIds } from '@scripts/util/constants';
-import { getItemsByClass } from '@scripts/util/hgFunctions';
 import { HgResponseBuilder } from '@tests/utility/builders';
 import { mock } from 'vitest-mock-extended';
 
-vi.mock('@scripts/util/hgFunctions');
+vi.mock('@scripts/page/hgFunctions');
 
 const logger = mock<LoggerService>();
 const submissionService = mock<SubmissionService>();
