@@ -304,6 +304,33 @@ describe('BadgeTimerBackground horn alert delay', () => {
         expect(soundCalls()).toHaveLength(1);
     });
 
+    it('does not alert again while the horn it alerted for is being sounded', async () => {
+        settings['notification-alert-delay'] = 0;
+        // The page's user object is from when the cooldown started: it still says 10s until the horn
+        await createBackground(10);
+        const sendTurnState = (data: object) => handlers.get('sendTurnState')!({
+            data: {success: true, updatedAt: Date.now(), ...data},
+            sender: {tab: {id: TAB_ID}},
+        });
+
+        await vi.advanceTimersByTimeAsync(10_500);
+        expect(soundCalls()).toHaveLength(1);
+
+        // The user answers the prompt. The horn request is reported with the page's stale seconds...
+        await vi.advanceTimersByTimeAsync(2000);
+        sendTurnState({nextActiveTurnSeconds: 10, hornSounding: true});
+        // ...then the extension's pre-hunt page request answers before the horn: still ready
+        await vi.advanceTimersByTimeAsync(200);
+        sendTurnState({nextActiveTurnSeconds: 0});
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(soundCalls()).toHaveLength(1);
+
+        // The horn response brings the new cooldown, which rearms the alert
+        sendTurnState({nextActiveTurnSeconds: 10});
+        await vi.advanceTimersByTimeAsync(10_500);
+        expect(soundCalls()).toHaveLength(2);
+    });
+
     it('accepts a delay stored as a string', async () => {
         settings['notification-alert-delay'] = '4' as unknown as number;
         await createBackground(10);
